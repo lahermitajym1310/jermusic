@@ -3,162 +3,229 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090c14">
+<meta name="theme-color" content="#08080b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JerMusic">
-<title>JerMusic - Video + Letras + DJ IA</title>
+<title>JerMusic</title>
 <style>
-  /* Colores del video: se animan suavemente al cambiar (propiedades registradas) */
-  @property --c1 { syntax: '<color>'; inherits: true; initial-value: #7c5cff; }
-  @property --c2 { syntax: '<color>'; inherits: true; initial-value: #ff4d6d; }
-  @property --c3 { syntax: '<color>'; inherits: true; initial-value: #2563eb; }
-  @property --cd { syntax: '<color>'; inherits: true; initial-value: #090c14; }
-  :root { --c1:#7c5cff; --c2:#ff4d6d; --c3:#2563eb; --cd:#090c14;
-    --bg1: var(--c1); --bg2: var(--cd); --accent: color-mix(in srgb, var(--c1) 55%, white);
-    --panel:#121620; --ai:#7c5cff; --text:#eef1f6; --muted:#8b93a7; --lyric-size:28px;
+
+  /* ===== JerMusic · diseno minimalista tipo Spotify ===== */
+  @property --c1 { syntax: '<color>'; inherits: true; initial-value: #6c8cff; }
+  @property --c2 { syntax: '<color>'; inherits: true; initial-value: #9b7bff; }
+  @property --c3 { syntax: '<color>'; inherits: true; initial-value: #4aa8ff; }
+  @property --cd { syntax: '<color>'; inherits: true; initial-value: #0a0a0e; }
+  :root { --c1:#6c8cff; --c2:#9b7bff; --c3:#4aa8ff; --cd:#0a0a0e;
+    --bg:#08080b; --panel: rgba(255,255,255,.04); --line: rgba(255,255,255,.07);
+    --accent: color-mix(in srgb, var(--c1) 55%, #ffffff);
+    --text:#f3f3f6; --muted:#9a9aa8; --lyric-size:21px; --cine-size:40px;
     transition: --c1 1.8s ease, --c2 1.8s ease, --c3 1.8s ease, --cd 1.8s ease; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: var(--text);
-    height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
-    background: linear-gradient(160deg, #06080d 0%, var(--cd) 55%, #05070b 100%);
-  }
-  /* Fondo "aurora": 3 manchas de color del video que derivan lentamente */
-  #aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-  #aurora i { position: absolute; width: 62vmax; height: 62vmax; border-radius: 50%; filter: blur(70px); opacity: .42; will-change: transform; transition: opacity 1s; }
-  #aurora i:nth-child(1) { left: -15vmax; top: -18vmax; background: radial-gradient(circle, var(--c1), transparent 68%); animation: drift1 38s ease-in-out infinite alternate; }
-  #aurora i:nth-child(2) { right: -18vmax; bottom: -20vmax; background: radial-gradient(circle, var(--c2), transparent 68%); animation: drift2 46s ease-in-out infinite alternate; }
-  #aurora i:nth-child(3) { left: 32vw; top: 24vh; width: 46vmax; height: 46vmax; opacity: .3; background: radial-gradient(circle, var(--c3), transparent 68%); animation: drift3 54s ease-in-out infinite alternate; }
-  @keyframes drift1 { to { transform: translate(22vmax, 16vmax) scale(1.18); } }
-  @keyframes drift2 { to { transform: translate(-20vmax, -14vmax) scale(1.12); } }
-  @keyframes drift3 { to { transform: translate(-14vmax, 12vmax) scale(1.25); } }
-  body.theater #aurora i { opacity: .72; }
-  body.theater #aurora i:nth-child(3) { opacity: .55; }
-  body.theater #aurora::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,.6) 100%); }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: var(--text); background: var(--bg);
+    height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; -webkit-font-smoothing: antialiased; }
+
+  /* Fondo ambiental: la caratula del video, muy desenfocada y oscura (dos capas para fundir de una cancion a otra) */
+  #ambient { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--bg); }
+  #ambient .amb { position: absolute; inset: -14%; background-size: cover; background-position: center; opacity: 0;
+    filter: blur(80px) saturate(1.15) brightness(.55); transform: scale(1.08); transition: opacity 1.6s ease; }
+  #ambient .amb.on { opacity: .5; }
+  #ambient::after { content: ''; position: absolute; inset: 0;
+    background: radial-gradient(120% 90% at 50% 0%, rgba(8,8,11,.25) 0%, rgba(8,8,11,.78) 70%, rgba(8,8,11,.94) 100%); }
+  body.theater #ambient .amb.on { opacity: .85; }
+  body.theater #ambient::after { background: radial-gradient(90% 80% at 50% 35%, rgba(8,8,11,.05) 0%, rgba(8,8,11,.55) 62%, rgba(8,8,11,.9) 100%); }
   header, main { position: relative; z-index: 1; }
-  @media (prefers-reduced-motion: reduce) { #aurora i { animation: none; } }
-  header { padding: 10px 16px; background: rgba(18,22,34,.85); border-bottom: 1px solid rgba(255,255,255,.08); display: flex; gap: 10px; align-items: center; }
-  header h1 { font-size: 15px; font-weight: 700; color: #ff4d4d; white-space: nowrap; }
-  .search-box { flex: 1; display: flex; gap: 8px; max-width: 600px; }
-  input[type=text] { flex: 1; padding: 8px 12px; border-radius: 10px; border: 1px solid #262e40; background: #0d1017; color: var(--text); font-size: 14px; outline: none; }
-  input[type=text]:focus { border-color: #ff4d4d; }
-  button { padding: 8px 12px; border-radius: 10px; border: none; background: #ff4d4d; color: #fff; font-weight: 600; cursor: pointer; font-size: 12px; transition: opacity .15s; }
-  button:hover { opacity: .9; }
-  .btn-sec { background: #1f2636; color: var(--text); }
-  .btn-ai { background: var(--ai); }
-  .btn-cine { background: linear-gradient(90deg, #7c5cff, #ff4d6d); }
-  .btn-active { outline: 2px solid #fff; }
-  main { flex: 1; display: grid; grid-template-columns: 260px 1.1fr .9fr; gap: 12px; padding: 12px; min-height: 0; }
-  .sidebar, .center, .right { background: rgba(18,22,34,.78); backdrop-filter: blur(14px); border-radius: 14px; border: 1px solid rgba(255,255,255,.08); box-shadow: 0 12px 32px rgba(0,0,0,.35); display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
-  .panel-title { padding: 11px 14px; font-size: 13px; font-weight: 700; color: var(--muted); border-bottom: 1px solid rgba(255,255,255,.06); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+  header { padding: 12px 20px; display: flex; gap: 10px; align-items: center; background: transparent; }
+  header h1 { font-size: 15px; font-weight: 800; letter-spacing: .02em; color: var(--text); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+  header h1::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+  .search-box { flex: 1; display: flex; gap: 8px; max-width: 560px; }
+  input[type=text] { flex: 1; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: var(--text); font-size: 13px; outline: none; transition: border-color .15s, background .15s; }
+  input[type=text]:focus { border-color: color-mix(in srgb, var(--accent) 70%, transparent); background: rgba(255,255,255,.09); }
+  input::placeholder { color: var(--muted); }
+  button { padding: 8px 14px; border-radius: 999px; border: 1px solid transparent; background: rgba(255,255,255,.08); color: var(--text); font-weight: 600; cursor: pointer; font-size: 12px; transition: background .15s, transform .1s, border-color .15s; font-family: inherit; }
+  button:hover { background: rgba(255,255,255,.15); }
+  button:active { transform: scale(.97); }
+  .btn-sec, .btn-ai, .btn-cine { background: rgba(255,255,255,.08); }
+  .btn-active { background: color-mix(in srgb, var(--accent) 26%, transparent) !important; border-color: color-mix(in srgb, var(--accent) 65%, transparent); color: #fff; }
+  .btn-primary { background: #fff; color: #0a0a0e; }
+  .btn-primary:hover { background: #e8e8ee; }
+
+  main { flex: 1; display: grid; grid-template-columns: 236px minmax(0,1fr) 340px; gap: 14px; padding: 4px 20px 18px; min-height: 0; }
+  .sidebar, .center, .right { background: var(--panel); backdrop-filter: blur(24px) saturate(1.2); border-radius: 18px; border: 1px solid var(--line); display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+  .panel-title { padding: 13px 16px 10px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .panel-title button { text-transform: none; letter-spacing: 0; }
   .playlists-list, .results, .lyrics-body { scrollbar-width: none; }
   .playlists-list::-webkit-scrollbar, .results::-webkit-scrollbar, .lyrics-body::-webkit-scrollbar { display: none; }
-  .playlists-list, .results { flex: 1; overflow-y: auto; padding: 8px; }
-  .pl-item { padding: 9px 10px; border-radius: 9px; cursor: pointer; font-size: 13px; font-weight: 600; color: #cfd5e3; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .pl-item:hover, .pl-item.active { background: #1e2536; color: #fff; }
+  .playlists-list, .results { flex: 1; overflow-y: auto; padding: 4px 8px 8px; }
+  .pl-item { padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600; color: #c9c9d3; display: flex; justify-content: space-between; align-items: center; gap: 6px; transition: background .12s, color .12s; }
+  .pl-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+  .pl-item.active { background: rgba(255,255,255,.1); color: #fff; }
   .pl-count { font-size: 11px; color: var(--muted); font-weight: 500; }
+
   .player-wrap { width: 100%; aspect-ratio: 16/9; background: #000; }
   #player { width: 100%; height: 100%; border: none; }
-  .now-playing { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,.06); display: flex; flex-direction: column; gap: 8px; }
-  .now-title { font-size: 16px; font-weight: 700; }
-  .now-artist { font-size: 13px; color: var(--muted); }
-  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  select { background: #1f2636; color: var(--text); border: 1px solid #262e40; border-radius: 10px; padding: 7px 10px; font-size: 12px; max-width: 170px; }
-  .filter-row { display: flex; gap: 6px; padding: 8px 8px 0; }
+  .now-playing { padding: 14px 18px 10px; display: flex; flex-direction: column; gap: 10px; }
+  .now-title { font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+  .now-artist { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .transport { display: inline-flex; gap: 6px; align-items: center; }
+  .transport button { width: 36px; height: 36px; padding: 0; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+  .transport #btnPlay { width: 42px; height: 42px; font-size: 16px; background: #fff; color: #0a0a0e; }
+  .transport #btnPlay:hover { background: #e8e8ee; }
+  .seg { display: inline-flex; border-radius: 999px; background: rgba(255,255,255,.06); padding: 3px; gap: 2px; }
+  .seg button { background: transparent; padding: 6px 12px; }
+  .seg button:hover { background: rgba(255,255,255,.1); }
+  .seg button.btn-active { background: rgba(255,255,255,.16) !important; border-color: transparent; }
+  .addbox { display: inline-flex; gap: 6px; align-items: center; margin-left: auto; }
+  select { background: rgba(255,255,255,.07); color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; font-size: 12px; max-width: 170px; font-family: inherit; }
+  select option { background: #15151a; }
+  #syncStatus { font-size: 11px; color: var(--muted); }
+  .filter-row { display: flex; gap: 6px; padding: 6px 12px 0; }
   .filter-row input { flex: 1; min-width: 0; }
-  .queue-box { margin: 8px 8px 0; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); font-size: 12px; }
+  .queue-box { margin: 8px 12px 0; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid var(--line); font-size: 12px; }
   .queue-box .qb-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
-  .queue-box .qb-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; color: #cfd5e3; }
+  .queue-box .qb-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; color: #d0d0da; }
   .queue-box .qb-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .queue-box button { padding: 2px 8px; font-size: 11px; background: #232b3d; }
-  .ext-head { padding: 10px 8px 4px; font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
+  .queue-box button { padding: 2px 9px; font-size: 11px; }
+  .ext-head { padding: 12px 10px 4px; font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; }
   .r-main { min-width: 0; flex: 1; }
   .r-main .r-title, .r-main .r-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .r-actions { display: flex; gap: 4px; opacity: 0; transition: opacity .12s; }
-  .result-item:hover .r-actions, .result-item:focus-within .r-actions { opacity: 1; }
+  .r-actions { display: flex; gap: 4px; opacity: .5; transition: opacity .12s; flex: none; }
+  .result-item:hover .r-actions, .result-item:focus-within .r-actions, .result-item.playing .r-actions { opacity: 1; }
   @media (hover: none) { .r-actions { opacity: 1; } }
-  .r-actions button { padding: 5px 8px; font-size: 11px; background: #232b3d; border-radius: 7px; }
-  .r-actions button:hover { background: var(--c1); }
-  .result-item { content-visibility: auto; contain-intrinsic-size: auto 52px; }
-  .result-item { display: flex; gap: 10px; padding: 8px; border-radius: 9px; cursor: pointer; align-items: center; transition: background .12s; border-left: 3px solid transparent; }
-  .result-item:hover { background: #1b2230; }
-  .result-item.playing { background: color-mix(in srgb, var(--bg1) 35%, rgba(255,255,255,.06)); border-left-color: var(--accent); }
-  .result-item img { width: 48px; height: 36px; object-fit: cover; border-radius: 6px; background: #0d1017; }
+  .r-actions button { padding: 5px 10px; font-size: 11px; background: rgba(255,255,255,.07); }
+  .r-actions button:hover { background: rgba(255,255,255,.18); }
+  .result-item { content-visibility: auto; contain-intrinsic-size: auto 54px; display: flex; gap: 12px; padding: 7px 8px; border-radius: 12px; cursor: pointer; align-items: center; transition: background .12s; }
+  .result-item:hover { background: rgba(255,255,255,.06); }
+  .result-item.playing { background: rgba(255,255,255,.1); }
+  .result-item.playing .r-title { color: var(--accent); }
+  .result-item .ph { width: 48px; height: 36px; border-radius: 7px; background: #17171d; color: #5b5b66; display: grid; place-items: center; flex: none; font-size: 15px; }
+  .result-item img { width: 48px; height: 36px; object-fit: cover; border-radius: 7px; background: #111; flex: none; }
   .r-title { font-size: 13px; font-weight: 600; }
   .r-sub { font-size: 11px; color: var(--muted); }
-  .lyrics-body { flex: 1; overflow-y: auto; padding: 28px 34px; position: relative; }
-  .lyric-line { font-size: var(--lyric-size); line-height: 1.5; margin-bottom: 18px; color: rgba(255,255,255,.34); font-weight: 700; cursor: pointer; transition: color .2s ease, transform .2s ease; transform-origin: left center; }
-  .lyric-line:hover { color: rgba(255,255,255,.8); }
-  .lyric-gap { height: 26px; margin: 0 0 18px; font-size: 18px; letter-spacing: 6px; color: transparent; transition: color .3s ease; user-select: none; }
-  .lyric-gap.active { color: rgba(255,255,255,.55); }
-  .lyrics-body .lyric-line { max-width: 34ch; }
-  .lyrics-body .lyric-line.active { max-width: 34ch; }
-  .lyrics-body::before { content: ''; display: block; height: 20vh; }
-  .lyrics-body::after { content: ''; display: block; height: 40vh; }
-  .lyric-line.active { color: #fff; font-weight: 800; transform: scale(1.03) translateX(4px); text-shadow: 0 0 20px color-mix(in srgb, var(--accent) 42%, transparent); }
-  .lyric-plain { font-size: var(--lyric-size); line-height: 1.65; white-space: pre-wrap; font-weight: 500; }
-  .placeholder { color: var(--muted); font-size: 15px; margin-top: 12px; }
-  .offset-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: rgba(255,255,255,.82); }
-  .offset-pill button { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 6px; padding: 2px 6px; font-size: 11px; }
-  #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: rgba(10,12,18,.92); border: 1px solid rgba(255,255,255,.15); padding: 9px 16px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 10001; }
+  .tag-sug { font-size: 10px; font-weight: 700; color: var(--accent); margin-left: 6px; letter-spacing: .04em; }
+
+  /* ===== Panel de letra: sobrio, poca letra a la vista, borde difuminado ===== */
+  .lyrics-body { flex: 1; overflow-y: auto; padding: 0 22px; position: relative;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 72%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 72%, transparent 100%); }
+  .lyrics-body::before { content: ''; display: block; height: 24vh; }
+  .lyrics-body::after { content: ''; display: block; height: 34vh; }
+  .lyric-line { font-size: var(--lyric-size); line-height: 1.38; margin-bottom: 16px; color: rgba(255,255,255,.3); font-weight: 700; cursor: pointer; letter-spacing: -.005em; transition: color .3s ease, opacity .3s ease; max-width: 30ch; }
+  .lyric-line:hover { color: rgba(255,255,255,.7); }
+  .lyric-line.active { color: #fff; }
+  .lyric-gap { height: 20px; margin: 0 0 14px; font-size: 14px; letter-spacing: 6px; color: transparent; transition: color .3s ease; user-select: none; }
+  .lyric-gap.active { color: rgba(255,255,255,.4); }
+  .lyric-plain { font-size: calc(var(--lyric-size) * .8); line-height: 1.6; white-space: pre-wrap; font-weight: 500; color: rgba(255,255,255,.82); padding: 20px 0; }
+  .lyric-tr { display: block; font-size: .56em; line-height: 1.35; margin-top: 3px; font-weight: 500; color: inherit; opacity: .72; letter-spacing: .01em; }
+  .lyric-plain .pl-l { margin-bottom: .55em; }
+  .lyric-plain .pl-l:empty { margin-bottom: .9em; }
+  .placeholder { color: var(--muted); font-size: 13px; margin-top: 14px; line-height: 1.5; }
+  .lyrics-body .placeholder { padding-top: 18vh; text-align: center; }
+  .lyr-tools { display: flex; gap: 4px; align-items: center; position: relative; }
+  .lyr-tools button { padding: 4px 10px; font-size: 11px; }
+  #syncPop { display: none; position: absolute; right: 0; top: 34px; z-index: 5; background: rgba(18,18,24,.96); border: 1px solid var(--line); border-radius: 14px; padding: 12px; width: 232px; box-shadow: 0 18px 50px rgba(0,0,0,.5); text-transform: none; letter-spacing: 0; }
+  #syncPop.open { display: block; }
+  #syncPop .row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; font-size: 12px; color: var(--text); font-weight: 600; }
+  #syncPop small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.4; margin-top: 4px; }
+  #syncPop button { padding: 5px 11px; }
+  .lyric-line.pick { outline: 1px dashed color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 4px; border-radius: 6px; }
+  #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: rgba(14,14,18,.94); border: 1px solid var(--line); padding: 10px 18px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 10001; max-width: 90vw; text-align: center; }
   #toast.show { opacity: 1; }
 
-  /* Modo Cine: barra invocable (aparece al mover el mouse o con la tecla C) */
-  #cineBar { display: none; }
-  body.theater header, body.theater .sidebar, body.theater #queueBar, body.theater .results { display: none; }
-  body.theater main { grid-template-columns: 1.15fr .85fr; gap: 18px; padding: 18px; height: 100vh; }
-  body.theater .filter-row, body.theater .queue-box { display: none; }
-  body.theater .center, body.theater .right { justify-content: center; background: transparent; border: none; box-shadow: none; backdrop-filter: none; }
-  body.theater .right .panel-title { background: transparent; border: none; opacity: .55; }
-  body.theater .player-wrap { border-radius: 18px; overflow: hidden;
-    box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 30px 90px color-mix(in srgb, var(--c1) 55%, transparent), 0 0 150px color-mix(in srgb, var(--c2) 38%, transparent); }
-  body.theater .now-playing { margin-top: 14px; border-radius: 16px; background: rgba(10,12,18,.42); backdrop-filter: blur(18px) saturate(1.4); border: 1px solid rgba(255,255,255,.12); }
-  body.theater .lyric-line.active { text-shadow: 0 0 28px color-mix(in srgb, var(--c1) 70%, transparent), 0 0 60px color-mix(in srgb, var(--c2) 40%, transparent); }
-  body.theater.hide-controls .now-playing { display: none; }
-  body.theater .lyrics-body { padding: 40px 44px; }
-  body.theater #cineBar { display: inline-flex; position: fixed; top: 14px; right: 18px; z-index: 10000; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: rgba(10,12,18,.55); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(12px); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  /* ===== Modo Cine: video grande arriba, letra karaoke debajo (vertical u horizontal) ===== */
+  #cineBar, #cineMeta, #cineLyrics, #cineProg { display: none; }
+  body.theater header, body.theater .sidebar, body.theater .right, body.theater .now-playing, body.theater #queueBar,
+  body.theater .filter-row, body.theater .queue-box, body.theater .results { display: none; }
+  body.theater main { display: block; padding: 0; height: 100vh; }
+  body.theater .center { position: fixed; inset: 0; display: block; background: transparent; border: none; backdrop-filter: none; border-radius: 0; overflow: hidden; }
+  body.theater .player-wrap { position: absolute; top: 3.2vh; left: 50%; transform: translateX(-50%); height: auto; aspect-ratio: 16/9;
+    width: min(94vw, calc(64vh * 16 / 9)); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 30px 100px color-mix(in srgb, var(--c1) 38%, transparent), 0 10px 40px rgba(0,0,0,.6); }
+  body.theater #cineLyrics { display: block; position: fixed; left: 0; right: 0; top: calc(3.2vh + 64vh + 2.2vh); bottom: 4.2vh; overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 86%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 86%, transparent 100%); }
+  body.theater #cineLyrics.h { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%); }
+  body.theater #cineMeta { display: block; position: fixed; left: 2.4vw; bottom: 2.4vh; z-index: 3; max-width: 28vw; text-shadow: 0 2px 12px rgba(0,0,0,.7); pointer-events: none; }
+  #cineMeta .cm-t { font-size: 13px; font-weight: 700; } #cineMeta .cm-a { font-size: 11.5px; color: rgba(255,255,255,.6); margin-top: 2px; }
+  body.theater #cineProg { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.08); z-index: 3; }
+  #cineProg i { display: block; height: 100%; width: 0; background: rgba(255,255,255,.7); }
+  .cl-track { position: absolute; left: 0; right: 0; top: 0; will-change: transform; transition: transform .55s cubic-bezier(.22,.8,.24,1); }
+  .cl { padding: .16em 8vw; text-align: center; font-size: var(--cine-size); font-weight: 800; line-height: 1.22; letter-spacing: -.01em;
+    color: rgba(255,255,255,.32); opacity: .16; transform: scale(.74); transition: opacity .45s ease, transform .45s ease, color .3s; cursor: pointer; }
+  .cl .tx { display: block; }
+  .cl .tr { display: none; font-size: .46em; font-weight: 500; margin-top: .22em; opacity: .8; letter-spacing: 0; color: rgba(255,255,255,.7); }
+  body.cine-trad .cl .tr { display: block; }
+  .cl[data-d="-1"] { opacity: .42; transform: scale(.8); }
+  .cl[data-d="1"] { opacity: .55; transform: scale(.84); }
+  .cl[data-d="2"] { opacity: .3; transform: scale(.78); }
+  .cl[data-d="0"] { opacity: 1; transform: scale(1); }
+  .cl[data-d="-1"] .tx, .cl[data-d="-2"] .tx, .cl[data-d="-3"] .tx { color: rgba(255,255,255,.55); }
+  .cl.active .tx { background: linear-gradient(90deg, #fff var(--p,0%), rgba(255,255,255,.4) var(--p,0%)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+  .cl.active .tr { color: rgba(255,255,255,.85); }
+  .cl.gap .tx { letter-spacing: .5em; font-size: .7em; }
+  #cineLyrics.h .cl-track { display: flex; align-items: center; height: 100%; top: 0; left: 0; right: auto; width: max-content; }
+  #cineLyrics.h .cl { flex: 0 0 auto; width: 34vw; padding: 0 1.2vw; }
+  #cineLyrics.h .cl[data-d="-1"], #cineLyrics.h .cl[data-d="1"] { transform: scale(.72); opacity: .5; }
+  #cineLyrics.h .cl[data-d="2"], #cineLyrics.h .cl[data-d="-2"] { opacity: .1; transform: scale(.5); }
+  #cineLyrics .cl-note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.5); font-size: 15px; text-align: center; padding: 0 10vw; }
+  body.theater #cineBar { display: inline-flex; position: fixed; top: 14px; right: 18px; z-index: 10000; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 999px; background: rgba(12,12,16,.62); border: 1px solid var(--line); backdrop-filter: blur(14px); opacity: 0; pointer-events: none; transition: opacity .25s; }
   body.theater #cineBar.visible { opacity: 1; pointer-events: auto; }
-  #cineBar button { background: transparent; color: rgba(255,255,255,.88); padding: 4px 8px; border-radius: 999px; }
-  #cineBar button:hover { background: rgba(255,255,255,.12); color: #fff; }
-  /* Celular / pantallas angostas: playlists como fichas arriba, reproductor, luego letras */
+  #cineBar button { background: transparent; color: rgba(255,255,255,.88); padding: 5px 10px; }
+  #cineBar button:hover { background: rgba(255,255,255,.14); color: #fff; }
+  #cineBar .sep { width: 1px; height: 16px; background: var(--line); margin: 0 3px; }
+  body.theater.idle { cursor: none; }
+  body.theater.hide-controls #cineMeta { display: none; }
+
+  /* Escritorio: la columna central se desplaza completa */
+  @media (min-width: 1001px) {
+    body:not(.theater) .center { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #2b2b36 transparent; }
+    body:not(.theater) .center .results { flex: 1 0 380px; }
+  }
+  @media (max-width: 1280px) and (min-width: 1001px) { main { grid-template-columns: 210px minmax(0,1fr) 300px; } }
+  /* Celular / pantallas angostas */
   @media (max-width: 1000px) {
     body { height: auto; min-height: 100dvh; overflow: auto; }
-    header { flex-wrap: wrap; position: sticky; top: 0; z-index: 20; backdrop-filter: blur(10px); }
+    header { flex-wrap: wrap; position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); background: rgba(8,8,11,.7); padding: 10px 12px; }
     .search-box { order: 5; flex-basis: 100%; max-width: none; }
-    main { grid-template-columns: 1fr; overflow: visible; gap: 10px; padding: 8px; }
+    main { grid-template-columns: 1fr; overflow: visible; gap: 10px; padding: 6px 10px 14px; }
     .sidebar { order: 0; }
-    .playlists-list { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; flex: none; padding: 8px; scrollbar-width: thin; }
-    .pl-item { flex: 0 0 auto; white-space: nowrap; background: #1a2132; border-radius: 999px; padding: 9px 14px; }
-    .center { order: 1; } .right { order: 2; min-height: 70vh; }
+    .playlists-list { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; flex: none; padding: 6px 10px 10px; scrollbar-width: thin; }
+    .pl-item { flex: 0 0 auto; white-space: nowrap; background: rgba(255,255,255,.07); border-radius: 999px; padding: 9px 14px; }
+    .center { order: 1; } .right { order: 2; min-height: 66vh; }
     .results { max-height: 55vh; }
-    button { padding: 10px 13px; font-size: 13px; }
-    select { max-width: 100%; font-size: 13px; padding: 9px 10px; }
-    .lyrics-body { padding: 18px 16px; } .lyric-line { max-width: none !important; }
+    button { padding: 10px 14px; font-size: 13px; }
+    select { max-width: 100%; font-size: 13px; padding: 9px 12px; }
+    .addbox { margin-left: 0; }
+    .lyrics-body { padding: 0 16px; } .lyric-line { max-width: none; }
     .now-title { font-size: 17px; }
-    body.theater main { height: auto; grid-template-columns: 1fr; }
+    .r-actions .lbl { display: none; }
+    body.theater main { height: 100dvh; }
+    body.theater .player-wrap { width: 96vw; top: 2vh; }
+    .cl { font-size: calc(var(--cine-size) * .62); }
   }
+
+  .offset-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; }
+  .offset-pill button { padding: 3px 8px; }
 </style>
 </head>
 <body>
-  <div id="aurora"><i></i><i></i><i></i></div>
+  <div id="ambient"><div class="amb" id="ambA"></div><div class="amb" id="ambB"></div></div>
   <header>
-    <h1>🎵 JerMusic</h1>
+    <h1>JerMusic</h1>
     <div class="search-box">
-      <input id="q" type="text" placeholder="Buscar cancion o artista..." />
-      <button id="btnSearch">Buscar</button>
+      <input id="q" type="text" placeholder="Buscar canciones o artistas" autocomplete="off" />
+      <button id="btnSearch" class="btn-primary">Buscar</button>
     </div>
     <button class="btn-sec btn-active" id="btnStrict" title="Solo videoclip original o VEVO. Apagado: tambien acepta audio oficial (caratula fija).">🎬 Solo videoclip: SI</button>
     <button class="btn-sec" id="btnHist" title="SI: las reproducciones cuentan en el historial de tu cuenta de YouTube (si hay sesion iniciada en este navegador). NO: modo privado.">📈 Historial: SI</button>
-    <button class="btn-ai" id="btnDJ1">🎧 DJ IA</button>
-    <button class="btn-cine" id="btnCine1">⛶ Modo Cine</button>
+    <button class="btn-cine" id="btnCine1" title="Video grande con letra karaoke debajo">⛶ Modo Cine</button>
   </header>
 
   <main>
     <aside class="sidebar">
-      <div class="panel-title"><span>Mis Playlists</span><button class="btn-sec" id="btnReload" style="padding:4px 8px;font-size:11px;">↻</button></div>
+      <div class="panel-title"><span>Tus playlists</span><button class="btn-sec" id="btnReload" style="padding:4px 10px;font-size:11px;" title="Recargar">↻</button></div>
       <div id="playlistsList" class="playlists-list"><div class="placeholder" style="font-size:13px;">Cargando playlists...</div></div>
     </aside>
 
@@ -167,44 +234,61 @@
       <div class="now-playing">
         <div>
           <div id="nowTitle" class="now-title">Elige una playlist o busca una cancion</div>
-          <div id="nowArtist" class="now-artist">Video + letras karaoke + Aleatorio Inteligente + Radio IA + DJ IA.</div>
+          <div id="nowArtist" class="now-artist">Videoclip oficial · letra karaoke · aleatorio inteligente · DJ</div>
         </div>
         <div class="controls">
-          <button class="btn-sec" id="btnPrev">⏮ Anterior</button>
-          <button class="btn-sec" id="btnNext">⏭ Siguiente</button>
-          <button class="btn-sec btn-active" id="btnNormal">▶️ Normal</button>
-          <button class="btn-sec" id="btnShuffle">🔀 Aleatorio</button>
-          <button class="btn-sec" id="btnSmart">✨ Aleatorio Inteligente</button>
-          <button class="btn-ai" id="btnRadio">📻 Radio IA</button>
-          <button class="btn-ai" id="btnDJ2">🎧 DJ IA</button>
-          <button class="btn-cine" id="btnCine2">⛶ Modo Cine</button>
-          <select id="addPlSelect"><option value="">Elegir playlist...</option></select>
-          <button class="btn-sec" id="btnAdd">➕ Agregar</button>
-          <span id="syncStatus" style="font-size:11px;opacity:.8;align-self:center;">comprobando...</span>
+          <div class="transport">
+            <button id="btnPrev" title="Anterior (a mitad de cancion vuelve al inicio)">⏮</button>
+            <button id="btnPlay" title="Reproducir / pausa">▶</button>
+            <button id="btnNext" title="Siguiente">⏭</button>
+          </div>
+          <div class="seg" title="Orden de reproduccion">
+            <button class="btn-active" id="btnNormal" title="Sigue la playlist en orden">En orden</button>
+            <button id="btnShuffle" title="Aleatorio dentro de la playlist">🔀 Aleatorio</button>
+            <button id="btnSmart" title="Aleatorio de TU playlist + una cancion nueva parecida cada 3 canciones (sin cambiar tu lista)">✨ Inteligente</button>
+          </div>
+          <button class="btn-sec" id="btnRadio" title="Radio de la cancion: estacion infinita de canciones parecidas a la que suena. Tu playlist se guarda y vuelves con un clic.">📻 Radio</button>
+          <button class="btn-sec" id="btnDJ2" title="DJ: aleatorio inteligente de tu playlist + musica nueva parecida, con una voz que presenta las canciones sobre la musica baja.">🎧 DJ</button>
+          <div class="addbox">
+            <select id="addPlSelect"><option value="">Guardar en...</option></select>
+            <button class="btn-sec" id="btnAdd" title="Guarda la cancion que suena en Spotify y YouTube Music">➕ Guardar</button>
+          </div>
+          <span id="syncStatus">comprobando...</span>
         </div>
       </div>
-      <div class="panel-title" id="queueBar"><span id="queueTitle">Cola de reproduccion</span><span id="queueCount" style="font-size:11px;">0 canciones</span></div>
-      <div class="filter-row"><input id="qFilter" type="text" placeholder="🔎 Buscar dentro de esta playlist... (Enter reproduce la primera)" autocomplete="off" /><button class="btn-sec" id="btnFilterClear" style="display:none">✕</button></div>
+      <div class="panel-title" id="queueBar"><span id="queueTitle">Cola de reproduccion</span><span style="display:flex;gap:8px;align-items:center;"><button class="btn-sec" id="btnBack" style="display:none;padding:3px 10px;font-size:11px;" title="Volver a la playlist que tenias">↩ Mi playlist</button><span id="queueCount" style="font-size:11px;">0 canciones</span></span></div>
+      <div class="filter-row"><input id="qFilter" type="text" placeholder="Buscar dentro de esta lista (Enter reproduce la primera)" autocomplete="off" /><button class="btn-sec" id="btnFilterClear" style="display:none">✕</button></div>
       <div id="userQueue" class="queue-box" style="display:none"></div>
       <div id="results" class="results"></div>
     </section>
 
     <section class="right">
       <div class="panel-title">
-        <span id="lyricsStatus">Letras</span>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <span class="offset-pill"><button id="offMinus" title="La letra aparece mas tarde">-0.5s</button><span id="offVal">0.0s</span><button id="offPlus" title="La letra aparece antes">+0.5s</button></span>
-          <button class="btn-sec" id="btnFontMinus" style="padding:4px 9px;font-size:12px;">A-</button>
-          <button class="btn-sec" id="btnFontPlus" style="padding:4px 9px;font-size:12px;">A+</button>
+        <span id="lyricsStatus">Letra</span>
+        <div class="lyr-tools">
+          <button class="btn-sec" id="btnTrad" title="Traduccion al español debajo de cada linea (traduce en tu PC, sin internet)">🌐 ES</button>
+          <button class="btn-sec" id="btnFontMinus" title="Letra mas pequena">A-</button>
+          <button class="btn-sec" id="btnFontPlus" title="Letra mas grande">A+</button>
+          <button class="btn-sec" id="btnSyncMenu" title="Ajustar la sincronia de la letra">⏱</button>
+          <div id="syncPop">
+            <div class="row"><span>Desfase</span><span class="offset-pill"><button class="btn-sec" id="offMinus" title="La letra aparece mas tarde">-0.5s</button><span id="offVal">0.0s</span><button class="btn-sec" id="offPlus" title="La letra aparece antes">+0.5s</button></span></div>
+            <button class="btn-sec" id="btnSyncHere" style="width:100%">🎯 Marcar la linea que suena ahora</button>
+            <small>Si la letra va adelantada o atrasada: pulsa el boton y luego haz clic en la linea que estas oyendo. Se guarda para este video.</small>
+          </div>
         </div>
       </div>
-      <div id="lyricsBody" class="lyrics-body"><div class="placeholder">Aqui apareceran las letras grandes y sincronizadas con el video.</div></div>
+      <div id="lyricsBody" class="lyrics-body"><div class="placeholder">Aqui aparecera la letra sincronizada.</div></div>
     </section>
   </main>
 
+  <div id="cineMeta"><div class="cm-t" id="cmT"></div><div class="cm-a" id="cmA"></div></div>
+  <div id="cineLyrics" class="v"><div class="cl-track" id="cineTrack"></div></div>
+  <div id="cineProg"><i id="cineProgI"></i></div>
   <div id="cineBar">
-    <button id="cineMinus">A-</button><button id="cinePlus">A+</button>
-    <button id="cineCtrl">Controles</button><button id="cineExit">✕ Salir</button>
+    <button id="cinePrev" title="Anterior (←)">⏮</button><button id="cinePlay" title="Pausa (Espacio)">▶</button><button id="cineNext" title="Siguiente (→)">⏭</button><span class="sep"></span>
+    <button id="cineLayout" title="Letra vertical / horizontal (V)">↕ Vertical</button><button id="cineTrad" title="Traduccion al español (T)">🌐 ES</button><span class="sep"></span>
+    <button id="cineMinus" title="Letra mas pequena">A-</button><button id="cinePlus" title="Letra mas grande">A+</button>
+    <button id="cineCtrl">Ocultar info</button><button id="cineExit" title="Salir (Esc)">✕</button>
   </div>
   <div id="toast"></div>
 
@@ -315,7 +399,7 @@
 
   // Lo que necesita servidor se oculta en el celular
   const st = document.createElement('style');
-  st.textContent = '#btnAdd,#addPlSelect,#btnSmart,#btnRadio,#btnDJ1,#btnDJ2,#btnReload{display:none!important}';
+  st.textContent = '#btnAdd,#addPlSelect,#btnSmart,#btnRadio,#btnDJ1,#btnDJ2,#btnReload,#btnTrad,#cineTrad{display:none!important}';
   document.head.appendChild(st);
 })();
 
@@ -326,19 +410,23 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\([^)]*\)|\[[^\]]*\]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const itemKey = it => norm(it.title) + '|' + norm((it.artist || '').split(',')[0]);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   // ---------------- Estado unico ----------------
   const S = {
     player: null, ready: false,
-    queue: [], queueKey: '', index: -1, item: null, history: [],
+    queue: [], queueKey: '', index: -1, item: null, history: [], prevQueue: null, extending: false,
     shuffle: 0, bag: [], bagKey: '', sinceSuggest: 0, dj: false, seen: new Set(),
     alts: [], altIdx: 0, errCount: 0,
-    lines: [], activeIdx: -1, activeEl: null, offset: 0, prevT: 0, syncTimer: null,
-    lyricsToken: 0, lyricsCtrl: null, size: 28, resolving: new Map(),
+    lines: [], activeIdx: -1, activeEl: null, offset: 0, prevT: 0, syncTimer: null, syncPick: false,
+    lyricsToken: 0, lyricsCtrl: null, size: 21, resolving: new Map(),
     strict: localStorage.getItem('solo_videoclip') === '1',   // por defecto NO se salta nada: videoclip oficial/VEVO primero, si no hay, audio oficial/caratula
     skipStreak: 0, recentArtists: [], recs: { for: '', list: [], pending: null }, playTimer: null, counted: new Set(),
     userQueue: [], base: -1, filter: '', ext: [], extFor: '',
     historial: localStorage.getItem('yt_historial') !== '0',   // por defecto: las reproducciones cuentan en tu cuenta de YouTube
+    trad: localStorage.getItem('traducir') === '1', lyrData: null, lyrItem: null, trList: null,
+    cineItems: [], cineIdx: -9, cineRaf: 0, cineK: clamp(parseFloat(localStorage.getItem('cine_k') || '1') || 1, .6, 1.8),
+    cineLayout: localStorage.getItem('cine_layout') === 'h' ? 'h' : 'v',
   };
   const firstArtist = it => String((it && it.artist) || '').split(',')[0].trim();
   const sx = () => (S.strict ? '&strict=1' : '');
@@ -350,7 +438,21 @@
   async function api(path, opts, fallback) {
     try { const r = await fetch(path, opts); return await r.json(); } catch (e) { return fallback; }
   }
-  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 3200); }
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 3400); }
+
+  // ---------------- Fondo ambiental (caratula del video, borrosa) ----------------
+  const AMB = { cur: 0, vid: '' };
+  function setAmbient(item) {
+    const vid = item && item.videoId; if (!vid || AMB.vid === vid) return; AMB.vid = vid;
+    const url = 'https://i.ytimg.com/vi/' + encodeURIComponent(vid) + '/hqdefault.jpg';
+    const img = new Image();
+    img.onload = () => {
+      if (AMB.vid !== vid) return;
+      const a = $('ambA'), b = $('ambB'), next = AMB.cur ? a : b, prev = AMB.cur ? b : a; AMB.cur ^= 1;
+      next.style.backgroundImage = 'url("' + url + '")'; next.classList.add('on'); prev.classList.remove('on');
+    };
+    img.src = url;
+  }
 
   // ---------------- YouTube player ----------------
   window.onYouTubeIframeAPIReady = function () {
@@ -361,7 +463,14 @@
       events: { onReady: () => { S.ready = true; if (S.item) loadVideo(S.item.videoId); }, onStateChange: onPlayerState, onError: onPlayerError },
     });
   };
+  function pintarPlay(playing) { ['btnPlay', 'cinePlay'].forEach(id => { const b = $(id); if (b) b.textContent = playing ? '⏸' : '▶'; }); }
+  function togglePlay() {
+    if (!S.player || !S.player.getPlayerState) return;
+    const st = S.player.getPlayerState();
+    if (st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING) S.player.pauseVideo(); else S.player.playVideo();
+  }
   function onPlayerState(e) {
+    pintarPlay(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING);
     if (e.data === YT.PlayerState.ENDED) { clearTimeout(S.playTimer); siguiente(); }
     if (e.data === YT.PlayerState.PLAYING) {
       S.errCount = 0;
@@ -399,24 +508,30 @@
   const trackParams = it => 'title=' + encodeURIComponent(it.title) + '&artist=' + encodeURIComponent(it.artist || '') + '&duration=' + (it.durationSec || 0) + sx();
 
   // ---------------- Cola, listas y reproduccion ----------------
-  // Lista con buscador interno, botones "a continuacion" / "a la cola" y resultados de afuera sin perder la playlist.
+  // Lista con buscador interno, "Siguiente" / "Cola" en cada fila (playlist, busqueda y radio) y resultados de afuera sin perder la playlist.
   function rowHtml(item, attrs, acts) {
-    return '<div class="result-item' + (attrs.playing ? ' playing' : '') + '" ' + attrs.data + '><img loading="lazy" src="' + esc(item.thumb) + '" alt="">' +
-      '<div class="r-main"><div class="r-title">' + (item.isSuggestion ? '✨ ' : '') + esc(item.title) + '</div><div class="r-sub">' + esc(item.artist) + (item.duration ? ' - ' + esc(item.duration) : '') + (item.isSuggestion ? ' - Sugerida por IA' : '') + '</div></div>' +
+    const src = item.thumb || (item.videoId ? 'https://i.ytimg.com/vi/' + item.videoId + '/mqdefault.jpg' : '');
+    return '<div class="result-item' + (attrs.playing ? ' playing' : '') + '" ' + attrs.data + '>' +
+      (src ? '<img loading="lazy" src="' + esc(src) + '" alt="" onerror="this.outerHTML=\'<div class=ph>♪</div>\'">' : '<div class="ph">♪</div>') +
+      '<div class="r-main"><div class="r-title">' + esc(item.title) + (item.isSuggestion ? '<span class="tag-sug">✨ SUGERIDA</span>' : '') + '</div><div class="r-sub">' + esc(item.artist) + (item.duration ? ' · ' + esc(item.duration) : '') + '</div></div>' +
       '<div class="r-actions">' + acts + '</div></div>';
   }
+  const actQueue = (inQ, sug) =>
+    '<button data-act="next" title="Reproducir a continuacion (despues de la actual)">⏭<span class="lbl"> Siguiente</span></button>' +
+    '<button data-act="queue" title="Agregar al final de la cola">' + (inQ ? '✓' : '＋') + '<span class="lbl"> Cola</span></button>' +
+    (sug ? '<button data-act="add" title="Guardar en la playlist elegida arriba (Spotify + YouTube Music)">💾<span class="lbl"> Guardar</span></button>' : '');
   function renderQueue() {
     const box = $('results'), f = norm(S.filter), rows = [];
     S.queue.forEach((item, idx) => { if (!f || norm(item.title + ' ' + item.artist).includes(f)) rows.push(idx); });
     $('queueCount').textContent = (f ? rows.length + ' de ' : '') + S.queue.length + ' canciones';
+    $('btnBack').style.display = S.prevQueue ? '' : 'none';
     if (!S.queue.length) { box.innerHTML = '<div class="placeholder" style="padding:12px;">Sin canciones.</div>'; return; }
     const inQ = new Set(S.userQueue);
-    let html = rows.map(idx => rowHtml(S.queue[idx], { playing: idx === S.index, data: 'data-i="' + idx + '"' },
-      '<button data-act="next" title="Reproducir a continuacion">⏭</button><button data-act="queue" title="Agregar a la cola">' + (inQ.has(S.queue[idx]) ? '✓' : '➕') + '</button>')).join('');
-    if (f && !rows.length) html += '<div class="placeholder" style="padding:12px;">Ninguna cancion de esta playlist coincide con "' + esc(S.filter) + '".</div>';
+    let html = rows.map(idx => rowHtml(S.queue[idx], { playing: idx === S.index, data: 'data-i="' + idx + '"' }, actQueue(inQ.has(S.queue[idx]), S.queue[idx].isSuggestion))).join('');
+    if (f && !rows.length) html += '<div class="placeholder" style="padding:12px;">Ninguna cancion de esta lista coincide con "' + esc(S.filter) + '".</div>';
     if (f) {
-      html += '<div class="ext-head">Fuera de la playlist</div>';
-      if (S.extFor === S.filter && S.ext.length) html += S.ext.map((it, k) => rowHtml(it, { data: 'data-x="' + k + '"' }, '<button data-act="now" title="Reproducir ahora sin salir de la playlist">▶</button><button data-act="next" title="A continuacion">⏭</button><button data-act="queue" title="Agregar a la cola">➕</button>')).join('');
+      html += '<div class="ext-head">Fuera de la lista</div>';
+      if (S.extFor === S.filter && S.ext.length) html += S.ext.map((it, k) => rowHtml(it, { data: 'data-x="' + k + '"' }, '<button data-act="now" title="Reproducir ahora sin salir de la lista">▶<span class="lbl"> Ahora</span></button>' + actQueue(false, false))).join('');
       else html += '<div style="padding:4px 8px 10px;"><button class="btn-sec" id="btnExt">🌐 Buscar "' + esc(S.filter) + '" en YouTube Music</button></div>';
     }
     box.innerHTML = html;
@@ -426,14 +541,14 @@
     const b = $('userQueue');
     if (!S.userQueue.length) { b.style.display = 'none'; b.innerHTML = ''; return; }
     b.style.display = 'block';
-    b.innerHTML = '<div class="qb-head"><span>En cola (' + S.userQueue.length + ') - suena antes de seguir con la playlist</span><button data-q="clear">Vaciar</button></div>' +
-      S.userQueue.map((it, k) => '<div class="qb-row"><span>' + (k + 1) + '. ' + esc(it.title) + ' - ' + esc(it.artist) + '</span><button data-q="' + k + '">✕</button></div>').join('');
+    b.innerHTML = '<div class="qb-head"><span>En cola (' + S.userQueue.length + ') · suena antes de seguir</span><button data-q="clear">Vaciar</button></div>' +
+      S.userQueue.map((it, k) => '<div class="qb-row"><span>' + (k + 1) + '. ' + esc(it.title) + ' · ' + esc(it.artist) + '</span><button data-q="' + k + '">✕</button></div>').join('');
   }
   function encolar(item, alFrente) {
     S.userQueue = S.userQueue.filter(x => x !== item);
     if (alFrente) S.userQueue.unshift(item); else S.userQueue.push(item);
     renderUserQueue(); renderQueue();
-    toast(alFrente ? '⏭ Suena a continuacion: ' + item.title : '➕ En cola: ' + item.title);
+    toast(alFrente ? '⏭ Suena a continuacion: ' + item.title : '＋ En cola (' + S.userQueue.length + '): ' + item.title);
   }
   async function buscarFuera() {
     const q = S.filter.trim(); if (!q) return;
@@ -447,16 +562,25 @@
     if (idx < 0) { idx = S.index + 1; S.queue.splice(idx, 0, item); if (S.base >= idx) S.base++; S.seen.add(itemKey(item)); }
     return reproducirIndice(idx, false, true);
   }
-  function setQueue(items, key, title) {
+  function setQueue(items, key, title, keepPrev) {
+    // al abrir una busqueda o una radio, la playlist se guarda para poder volver con un clic
+    if (keepPrev && S.queueKey.startsWith('pl:') && S.queue.length) S.prevQueue = { items: S.queue, key: S.queueKey, title: $('queueTitle').textContent, index: S.index, base: S.base };
+    else if (!keepPrev) S.prevQueue = null;
     S.queue = items; S.queueKey = key; S.index = -1; S.base = -1; S.bag = []; S.history = []; S.seen = new Set(items.map(itemKey));
     S.filter = ''; S.ext = []; $('qFilter').value = ''; $('btnFilterClear').style.display = 'none';
     $('queueTitle').textContent = title; renderQueue();
+  }
+  function volverAPlaylist() {
+    const p = S.prevQueue; if (!p) return;
+    S.queue = p.items; S.queueKey = p.key; S.index = p.index; S.base = p.base; S.bag = []; S.prevQueue = null;
+    S.seen = new Set(p.items.map(itemKey)); S.filter = ''; S.ext = []; $('qFilter').value = ''; $('btnFilterClear').style.display = 'none';
+    $('queueTitle').textContent = p.title; renderQueue(); toast('↩ De vuelta en ' + p.title.replace(/^Playlist:\s*/, ''));
   }
   async function cargarPlaylists() {
     const box = $('playlistsList'); box.innerHTML = '<div class="placeholder" style="font-size:13px;">Cargando...</div>';
     const data = await api('/api/playlists', null, { error: 'No se pudo conectar con el servidor' });
     if (data.error) { box.innerHTML = '<div style="padding:10px;color:#ff8080;font-size:12px;">' + esc(data.error) + '</div>'; return; }
-    box.innerHTML = ''; const sel = $('addPlSelect'); sel.innerHTML = '<option value="">Elegir playlist...</option>';
+    box.innerHTML = ''; const sel = $('addPlSelect'); sel.innerHTML = '<option value="">Guardar en...</option>';
     data.forEach(pl => {
       const opt = document.createElement('option'); opt.value = pl.id; opt.textContent = pl.name; sel.appendChild(opt);
       const div = document.createElement('div'); div.className = 'pl-item';
@@ -469,14 +593,16 @@
   async function cargarTracksPlaylist(pid, name) {
     $('results').innerHTML = '<div class="placeholder" style="padding:12px;">Cargando canciones...</div>';
     const tracks = await api('/api/playlist_tracks?id=' + encodeURIComponent(pid), null, []);
-    S.dj = false; S.sinceSuggest = 0;
+    S.sinceSuggest = 0;
     setQueue(tracks, 'pl:' + pid, 'Playlist: ' + name);
     if (tracks.length) reproducirIndice(S.shuffle > 0 ? Math.floor(Math.random() * tracks.length) : 0, true);
   }
   async function buscar() {
     const q = $('q').value.trim(); if (!q) return;
     $('results').innerHTML = '<div class="placeholder" style="padding:12px;">Buscando...</div>';
-    S.dj = false; setQueue(await api('/api/search?q=' + encodeURIComponent(q) + sx(), null, []), 'search:' + q, 'Busqueda: ' + q);
+    const r = await api('/api/search?q=' + encodeURIComponent(q) + sx(), null, []);
+    setQueue(r, 'search:' + q, 'Busqueda: ' + q, true);
+    if (!r.length) toast('Sin resultados con videoclip oficial para "' + q + '".');
   }
   async function ensureVideo(item) {
     if (item.videoId) return true;
@@ -493,26 +619,31 @@
     if (manual || fromQueue) S.bag = S.bag.filter(x => x !== item);   // lo elegido a mano / de la cola no se repite en la bolsa
     if (!fromQueue) S.base = idx;                                      // posicion "natural" de la playlist: de ahi se sigue tras la cola
     S.index = idx; renderQueue();
-    $('nowTitle').textContent = item.title; $('nowArtist').textContent = (item.artist || '') + (item.videoId ? '' : ' - Buscando video oficial...');
+    $('nowTitle').textContent = item.title; $('nowArtist').textContent = (item.artist || '') + (item.videoId ? '' : ' · Buscando video oficial...');
     const ok = item.noVideo ? false : await ensureVideo(item);
     if (S.queue[S.index] !== item) return;                     // el usuario cambio de cancion mientras resolviamos
     if (!ok) {
       // sin videoclip original/VEVO: se salta (con tope, para no girar sin fin si ninguna tiene)
       if (++S.skipStreak > Math.min(S.queue.length, 10)) { S.skipStreak = 0; toast('Ninguna de las siguientes tiene videoclip original. Apaga "Solo videoclip" para permitir audio oficial.'); return; }
-      toast('Sin videoclip original/VEVO: se salta "' + item.title + '"'); return siguiente();
+      toast('No encontre ninguna version fiel de "' + item.title + '" en YouTube (ni videoclip ni caratula): sigo con la siguiente.'); return siguiente();
     }
     S.skipStreak = 0;
     reproducir(item);
   }
   function reproducir(item) {
-    if (S.item && S.item !== item) S.history.push(S.item);
+    const prev = S.item && S.item !== item ? S.item : null;
+    if (prev) S.history.push(prev);
     S.item = item; S.alts = (item.alts || []).slice(); S.altIdx = 0; S.errCount = 0;
     clearTimeout(S.playTimer);
     S.recentArtists = [firstArtist(item), ...S.recentArtists.filter(a => a !== firstArtist(item))].slice(0, 8);
-    if (S.shuffle === 2 && !S.dj) precargarSugerencias(item);
+    if (S.shuffle === 2) precargarSugerencias(item);
     $('nowTitle').textContent = item.title; $('nowArtist').textContent = (item.artist || '') + ' · ' + kindLabel(item);
-    aplicarPaleta(item);
+    $('cmT').textContent = item.title; $('cmA').textContent = (item.artist || '') + ' · ' + kindLabel(item);
+    aplicarPaleta(item); setAmbient(item);
+    const hablar = S.dj ? djDebeHablar(item) : false;
+    if (hablar) bajarVolumen();                                // el DJ habla sobre la musica baja, no al reves
     loadVideo(item.videoId);
+    if (hablar) hablarDJ(textoDJ(item, prev));
     cargarLetra(item);
   }
 
@@ -527,6 +658,33 @@
     }
     return S.bag.pop();
   }
+  // ---------------- Precarga (como Spotify): a mitad de cancion se preparan video, letra y traduccion de la siguiente ----------------
+  const PRE = { done: new Set() };
+  function peekNext() {                                   // la que sonara despues, sin consumirla
+    if (S.userQueue.length) return S.userQueue[0];
+    if (!S.queue.length) return null;
+    if (S.shuffle > 0 && S.queue.length > 1) {
+      if (S.bagKey !== S.queueKey) return null;
+      const bag = S.bag.filter(x => S.queue.includes(x));
+      return bag.length ? bag[bag.length - 1] : null;      // bolsa vacia: se baraja al cambiar, no adivino
+    }
+    return S.queue[(Math.max(S.base, -1) + 1) % S.queue.length];
+  }
+  async function precargar(item) {
+    const k = itemKey(item); if (PRE.done.has(k)) return; PRE.done.add(k);
+    try {
+      await ensureVideo(item); if (!item.videoId) return;
+      const q = trackParams(item) + '&videoId=' + encodeURIComponent(item.videoId);
+      await fetch('/api/lyrics?' + q).then(r => r.json()).catch(() => null);        // queda en cache del servidor
+      if (S.trad) fetch('/api/translate?' + q).catch(() => {});                        // arranca la traduccion en segundo plano
+    } catch (e) {}
+  }
+  function precargaTick() {
+    try { const d = S.player.getDuration(), t = S.player.getCurrentTime(); if (!(d > 30) || t / d < 0.5) return; } catch (e) { return; }
+    const n = peekNext(); if (n && n !== S.item) precargar(n);
+  }
+  setInterval(precargaTick, 3000);
+
   async function siguiente() {
     if (!S.queue.length && !S.userQueue.length) return;
     if (S.userQueue.length) {                       // la cola del usuario va primero, como en Spotify
@@ -535,28 +693,38 @@
       if (idx < 0) { idx = S.index + 1; S.queue.splice(idx, 0, it); if (S.base >= idx) S.base++; }
       return reproducirIndice(idx, false, true);
     }
-    if (S.shuffle === 2 && !S.dj && S.item && S.item.videoId && ++S.sinceSuggest >= 2) {
-      S.sinceSuggest = 0;
-      const recs = await sugerenciasDe(S.item);                       // ya vienen precargadas mientras suena la cancion
-      const pick = recs.find(x => x.videoId && !S.seen.has(itemKey(x)));   // el servidor ya filtro junk/UGC/live y lo que ya tienes
-      if (pick) {
-        pick.isSuggestion = true; S.seen.add(itemKey(pick));
-        const at = S.index + 1; S.queue.splice(at, 0, pick); renderQueue(); return reproducirIndice(at);
+    // Aleatorio inteligente: sigue tu playlist al azar y cada pocas canciones mete UNA parecida y nueva (nunca reemplaza la lista)
+    if (S.shuffle === 2 && S.item && S.item.videoId && ++S.sinceSuggest >= (S.dj ? 2 : 3)) {
+      let pick = null;
+      for (const seed of [S.item, S.history[S.history.length - 1]]) {
+        if (!seed || !seed.videoId) continue;
+        const recs = await sugerenciasDe(seed);
+        pick = (recs || []).find(x => x.videoId && !S.seen.has(itemKey(x)));
+        if (pick) break;
       }
+      S.sinceSuggest = 0;
+      if (pick) {
+        pick = { ...pick, isSuggestion: true }; S.seen.add(itemKey(pick));
+        const at = S.index + 1; S.queue.splice(at, 0, pick); if (S.base >= at) S.base++;
+        renderQueue(); toast('✨ Sugerida para ti: ' + pick.title + ' · ' + pick.artist);
+        return reproducirIndice(at, false, true);
+      }
+      toast('No encontre una cancion nueva parecida ahora; sigo con tu playlist.');
     }
+    if (S.queueKey.startsWith('radio:') && S.queue.length - S.index <= 3) extenderRadio();
     let next;
     if (S.shuffle > 0 && S.queue.length > 1) { const it = bagNext(); next = S.queue.indexOf(it); }
     else next = (Math.max(S.base, -1) + 1) % S.queue.length;     // tras la cola se retoma la playlist donde iba
-    if (S.dj && S.queue[next] && S.queue[next].isSuggestion && Math.random() < 0.45) hablarDJ('Seguimos con ' + S.queue[next].title + ' de ' + (S.queue[next].artist || 'otro artista similar') + '.');
     reproducirIndice(next >= 0 ? next : 0);
   }
   function anterior() {
     if (!S.queue.length) return;
+    try { if (S.player && S.player.getCurrentTime && S.player.getCurrentTime() > 4) { S.player.seekTo(0, true); return; } } catch (e) {}   // como Spotify: a mitad de cancion vuelve al inicio
     const prev = S.history.pop(); const idx = prev ? S.queue.indexOf(prev) : -1;
     if (idx >= 0) { S.item = null; reproducirIndice(idx); }      // S.item=null: no reapilar en el historial
     else reproducirIndice((S.index - 1 + S.queue.length) % S.queue.length);
   }
-  // Sugerencias del modo inteligente: parecidas a la que suena, que NO esten ya en tus playlists, con artistas variados.
+  // Sugerencias: parecidas a la que suena, que NO esten ya en tus playlists, con artistas variados.
   function sugerenciasDe(item) {
     if (S.recs.for === item.videoId && S.recs.pending) return S.recs.pending;
     return precargarSugerencias(item);
@@ -570,49 +738,112 @@
     return S.recs.pending;
   }
   function setShuffle(mode) {
+    if (mode !== 2 && S.dj) pararDJ();
     S.shuffle = mode; S.bag = [];
     $('btnNormal').classList.toggle('btn-active', mode === 0);
     $('btnShuffle').classList.toggle('btn-active', mode === 1);
     $('btnSmart').classList.toggle('btn-active', mode === 2);
-    if (mode === 2) S.sinceSuggest = 0;
+    if (mode === 2) { S.sinceSuggest = 0; if (S.item) precargarSugerencias(S.item); }
   }
 
-  // ---------------- DJ / Radio ----------------
-  function hablarDJ(texto) {
+  // ---------------- DJ (voz entre canciones) ----------------
+  // Habla con datos reales de la cancion (titulo, artista, si es sugerida). No inventa datos curiosos.
+  const DJ = { voz: null, vol: 100, ducked: false, n: 0, ultimo: 0, primera: false };
+  function elegirVoz() {
     if (!('speechSynthesis' in window)) return;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texto); u.lang = 'es-CO'; u.rate = 1.03; speechSynthesis.speak(u); } catch (e) {}
+    const vs = speechSynthesis.getVoices();
+    DJ.voz = vs.find(v => /^es[-_]CO/i.test(v.lang)) || vs.find(v => /^es[-_](MX|US|419|AR)/i.test(v.lang)) || vs.find(v => /^es/i.test(v.lang)) || null;
   }
-  async function cargarRadio(titulo) {
-    if (!S.item || !S.item.videoId) { toast('Primero reproduce una cancion o elige una playlist.'); return null; }
-    $('results').innerHTML = '<div class="placeholder" style="padding:12px;">Generando similares con YouTube Music...</div>';
-    const data = await api('/api/radio?videoId=' + encodeURIComponent(S.item.videoId) + sx(), null, []);
-    if (!data.length) { toast('No se encontraron similares.'); renderQueue(); return null; }
-    setQueue(data.map(x => ({ ...x, isSuggestion: true })), 'radio:' + S.item.videoId, titulo + S.item.title);
-    return data;
+  if ('speechSynthesis' in window) { elegirVoz(); speechSynthesis.onvoiceschanged = elegirVoz; }
+  const limpiarTitulo = t => String(t || '').replace(/\s*[\(\[][^\)\]]*[\)\]]/g, '').replace(/\s+-\s+(remix|remaster\w*|live.*|.*version)$/i, '').trim();
+  const azar = arr => arr[Math.floor(Math.random() * arr.length)];
+  function bajarVolumen() {
+    try { if (!DJ.ducked) { DJ.vol = S.player.getVolume(); DJ.ducked = true; } S.player.setVolume(Math.max(6, Math.round(DJ.vol * 0.16))); } catch (e) {}
   }
-  async function activarRadioIA() { S.dj = false; await cargarRadio('📻 Radio IA similar a: '); }
+  function subirVolumen() {
+    if (!DJ.ducked) return;
+    let v = Math.round(DJ.vol * 0.16); const meta = DJ.vol;
+    const paso = () => { v = Math.min(meta, v + Math.max(2, Math.round(meta * 0.07))); try { S.player.setVolume(v); } catch (e) {} if (v < meta) setTimeout(paso, 90); else DJ.ducked = false; };
+    paso();
+  }
+  function hablarDJ(texto) {
+    if (!('speechSynthesis' in window)) { subirVolumen(); return; }
+    try { speechSynthesis.cancel(); } catch (e) {}
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = (DJ.voz && DJ.voz.lang) || 'es-CO'; if (DJ.voz) u.voice = DJ.voz; u.rate = 1.02; u.volume = 1;
+    let fin = false; const cerrar = () => { if (fin) return; fin = true; clearTimeout(guardia); subirVolumen(); };
+    const guardia = setTimeout(cerrar, 4500 + texto.length * 95);     // si la voz no responde, la musica vuelve sola
+    u.onend = cerrar; u.onerror = cerrar;
+    bajarVolumen(); speechSynthesis.speak(u);
+  }
+  function textoDJ(item, prev) {
+    const t = limpiarTitulo(item.title), a = firstArtist(item) || 'un artista nuevo', p = prev ? limpiarTitulo(prev.title) : '';
+    if (DJ.primera) {
+      DJ.primera = false;
+      return azar(['Hola, soy tu DJ. Voy a mezclar tu playlist con musica nueva parecida a lo que escuchas. Seguimos con ' + t + ', de ' + a + '.',
+        'Listo, ya estoy contigo. Mezclo lo tuyo con descubrimientos parecidos. Ahora suena ' + t + ', de ' + a + '.']);
+    }
+    if (item.isSuggestion) return azar(['Algo nuevo para ti: ' + t + ', de ' + a + '. Se parece a lo que venias escuchando.',
+      'Te propongo ' + t + ', de ' + a + (p ? '. Va en la linea de ' + p + '.' : '.'), 'Una que quiza no conocias: ' + t + ', de ' + a + '.']);
+    return azar(['Seguimos con ' + t + ', de ' + a + '.', 'Ahora, ' + a + ' con ' + t + '.', 'De tu lista: ' + t + '.',
+      p ? 'Eso fue ' + p + '. Sigue ' + t + ', de ' + a + '.' : 'Sigue ' + t + ', de ' + a + '.']);
+  }
+  function djDebeHablar(item) {
+    DJ.n++;
+    if (DJ.primera || item.isSuggestion || DJ.n - DJ.ultimo >= 3 || Math.random() < 0.4) { DJ.ultimo = DJ.n; return true; }
+    return false;
+  }
+  function pintarDJ() { $('btnDJ2').classList.toggle('btn-active', S.dj); $('btnDJ2').textContent = S.dj ? '🎧 DJ: SI' : '🎧 DJ'; }
+  function pararDJ() { S.dj = false; try { speechSynthesis.cancel(); } catch (e) {} subirVolumen(); pintarDJ(); }
   async function activarDJ() {
-    if (!S.item && S.queue.length) await reproducirIndice(Math.floor(Math.random() * S.queue.length), true);
-    if (!S.item) { toast('Elige primero una playlist o busca una cancion.'); return; }
-    const t = S.item; S.dj = true; setShuffle(2);
-    hablarDJ('Que mas! Aqui tu DJ. Arme una mezcla en la vibra de ' + t.title + ' de ' + (t.artist || 'este artista') + '. Disfruta.');
-    if (await cargarRadio('🎧 DJ IA - Vibra de: ')) reproducirIndice(0, true);
+    if (S.dj) { pararDJ(); toast('DJ apagado. Sigue tu playlist normal.'); return; }
+    if (!S.queue.length) { toast('Elige primero una playlist: el DJ la mezcla con musica nueva parecida.'); return; }
+    S.dj = true; DJ.primera = true; DJ.n = 0; DJ.ultimo = 0;
+    setShuffle(2); pintarDJ();                          // el DJ = aleatorio inteligente + voz
+    if (!S.item) await reproducirIndice(Math.floor(Math.random() * S.queue.length), true);
+    else if (djDebeHablar(S.item)) hablarDJ(textoDJ(S.item, null));
+    toast('🎧 DJ activado: mezcla tu playlist con musica nueva y te habla entre canciones.');
   }
-  async function agregarAPlaylist() {
+
+  // ---------------- Radio de la cancion (estacion infinita) ----------------
+  async function activarRadio() {
+    if (!S.item || !S.item.videoId) { toast('Reproduce una cancion primero: la radio se arma a partir de ella.'); return; }
+    if (S.dj) pararDJ();
+    const base = S.item;
+    $('results').innerHTML = '<div class="placeholder" style="padding:12px;">Armando la radio de "' + esc(base.title) + '"...</div>';
+    const data = await api('/api/radio?videoId=' + encodeURIComponent(base.videoId) + sx(), null, []);
+    if (!data.length) { toast('No encontre canciones parecidas ahora mismo. Intentalo de nuevo en un momento.'); renderQueue(); return; }
+    const lista = [base, ...data.filter(x => itemKey(x) !== itemKey(base)).map(x => ({ ...x, isSuggestion: true }))];
+    setQueue(lista, 'radio:' + base.videoId, '📻 Radio de: ' + base.title, true);
+    S.index = 0; S.base = 0; S.item = base; renderQueue();   // la cancion actual sigue sonando; la radio continua despues de ella
+    toast('📻 Radio activa: canciones parecidas a "' + base.title + '", sin fin. ↩ arriba para volver a tu playlist.');
+  }
+  async function extenderRadio() {
+    if (S.extending || !S.item || !S.item.videoId) return;
+    S.extending = true;
+    try {
+      const data = await api('/api/radio?videoId=' + encodeURIComponent(S.item.videoId) + sx(), null, []);
+      const nuevos = data.filter(x => !S.seen.has(itemKey(x))).map(x => ({ ...x, isSuggestion: true }));
+      nuevos.forEach(x => S.seen.add(itemKey(x))); S.queue.push(...nuevos); renderQueue();
+    } finally { S.extending = false; }
+  }
+
+  async function agregarAPlaylist(item) {
+    item = item || S.item;
     const sel = $('addPlSelect');
-    if (!S.item) return toast('Primero reproduce una cancion.');
-    if (!sel.value) return toast('Elige primero una playlist en el menu desplegable.');
+    if (!item) return toast('Primero reproduce una cancion.');
+    if (!sel.value) return toast('Elige primero una playlist en el menu "Guardar en...".');
     localStorage.setItem('last_playlist', sel.value);
     const pname = sel.options[sel.selectedIndex].text;
-    const enviar = create => api('/api/add_to_playlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ playlist_id: sel.value, playlist_name: pname, video_id: S.item.videoId || '', title: S.item.title, artist: S.item.artist || '', create_missing: !!create }) }, { ok: false, error: 'sin conexion' });
+    const enviar = create => api('/api/add_to_playlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ playlist_id: sel.value, playlist_name: pname, video_id: item.videoId || '', title: item.title, artist: item.artist || '', create_missing: !!create }) }, { ok: false, error: 'sin conexion' });
     let d = await enviar(false);
     if (d.youtube && d.youtube.state === 'noplaylist' && confirm('No existe "' + pname + '" en YouTube Music. Crearla (privada) con esta cancion?')) {
       const d2 = await enviar(true);   // Spotify ya la tiene: el servidor responde "ya estaba" ahi
       if (d2.youtube) d.youtube = d2.youtube;
-      d.msg = '"' + S.item.title + '": Spotify - ' + (d.spotify ? d.spotify.msg : '?') + '; YouTube Music - ' + d.youtube.msg;
+      d.msg = '"' + item.title + '": Spotify - ' + (d.spotify ? d.spotify.msg : '?') + '; YouTube Music - ' + d.youtube.msg;
     }
     toast(d.ok ? d.msg : 'No se pudo agregar: ' + (d.error || 'error'));
-    if (d.ok && d.spotify && d.spotify.state === 'added') S.seen.add(itemKey(S.item));
+    if (d.ok && d.spotify && d.spotify.state === 'added') { S.seen.add(itemKey(item)); item.isSuggestion = false; renderQueue(); }
   }
   async function estadoSync() {
     const s = await api('/api/status', null, null); const b = $('syncStatus'); if (!b || !s) return;
@@ -623,23 +854,36 @@
   }
 
   // ---------------- Letras (con token anti-carrera) ----------------
+  function seekLinea(line) {
+    if (!S.player || !S.player.seekTo) return;
+    if (S.syncPick) {                                           // "esta es la linea que estoy oyendo": se calcula el desfase exacto
+      const raw = S.player.getCurrentTime(); setOffsetAbs(line.time - raw); S.syncPick = false;
+      document.querySelectorAll('.lyric-line.pick').forEach(n => n.classList.remove('pick'));
+      toast('🎯 Sincronizado. Se guardo para este video (' + (S.offset >= 0 ? '+' : '') + S.offset.toFixed(1) + 's).'); return;
+    }
+    S.player.seekTo(Math.max(0, line.time - S.offset), true);
+  }
   async function cargarLetra(item) {
     const token = ++S.lyricsToken;
     if (S.lyricsCtrl) S.lyricsCtrl.abort();
     const ctrl = S.lyricsCtrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 12000);
-    stopSync(); S.lines = []; S.activeIdx = -1; S.activeEl = null;
+    const timer = setTimeout(() => ctrl.abort(), 25000);       // margen: el servidor puede estar ocupado (auditoria, busquedas)
+    stopSync(); S.lines = []; S.activeIdx = -1; S.activeEl = null; S.trList = null; S.syncPick = false; S.lyrData = null;
     const body = $('lyricsBody'), status = $('lyricsStatus');
     status.textContent = 'Buscando letra...'; body.innerHTML = '<div class="placeholder">Cargando letra...</div>'; body.scrollTop = 0;
+    buildCine();
     let data = null;
     try {
       const r = await fetch('/api/lyrics?' + trackParams(item) + '&videoId=' + encodeURIComponent(item.videoId || ''), { signal: ctrl.signal });
       data = await r.json();
     } catch (e) { data = null; } finally { clearTimeout(timer); }
     if (token !== S.lyricsToken) return;                        // llego tarde: ya hay otra cancion
+    S.lyrData = data; S.lyrItem = item;
+    if (S.trad && data && ((data.synced && data.synced.length) || data.plain)) setTimeout(() => pedirTraduccion(token), 0);
     if (data && data.synced && data.synced.length) {
       S.lines = data.synced; body.innerHTML = '';
-      status.textContent = 'Letra sincronizada · ' + (data.source || 'LRCLIB');
+      status.textContent = 'Letra';
+      status.title = 'Sincronizada · ' + (data.source || 'LRCLIB');
       let lastGap = null;
       S.lines.forEach((line, idx) => {
         const text = (line.text || '').trim();
@@ -651,17 +895,74 @@
         }
         lastGap = null;
         const el = document.createElement('div'); el.className = 'lyric-line'; el.textContent = text;
-        el.onclick = () => { if (S.player && S.player.seekTo) S.player.seekTo(Math.max(0, line.time - S.offset), true); };
+        el.onclick = () => seekLinea(line);
         line.el = el; body.appendChild(el);
       });
-      startSync();
+      startSync(); buildCine();
     } else if (data && data.plain) {
-      status.textContent = 'Letra completa (' + (data.source || '') + ')';
-      body.innerHTML = '<div class="lyric-plain">' + esc(data.plain) + '</div>';
+      status.textContent = 'Letra'; status.title = 'Sin sincronizar (' + (data.source || '') + ')';
+      body.innerHTML = '<div class="lyric-plain">' + esc(data.plain) + '</div>'; buildCine();
     } else {
-      status.textContent = 'Sin letra disponible';
-      body.innerHTML = '<div class="placeholder">' + (data ? 'No encontramos la letra de esta cancion.' : 'Tiempo agotado al buscar la letra.') + '</div>';
+      status.textContent = 'Letra'; status.title = '';
+      body.innerHTML = '<div class="placeholder">' + (data ? 'No encontramos la letra de esta cancion.' : 'Tiempo agotado al buscar la letra. Prueba con la siguiente cancion o recarga.') + '</div>'; buildCine();
     }
+  }
+
+  // ---------------- Traduccion al español (debajo de cada linea, mas pequena) ----------------
+  function textoBtnTrad() {
+    const b = $('btnTrad'); b.textContent = '🌐 ES' + (S.trad ? ' ✓' : ''); b.classList.toggle('btn-active', S.trad);
+    $('cineTrad').textContent = '🌐 ES' + (S.trad ? ' ✓' : ''); document.body.classList.toggle('cine-trad', S.trad);
+  }
+  function quitarTraduccion() {
+    document.querySelectorAll('#lyricsBody .lyric-tr').forEach(n => n.remove());
+    const d = S.lyrData;
+    if (d && !(d.synced && d.synced.length) && d.plain) $('lyricsBody').innerHTML = '<div class="lyric-plain">' + esc(d.plain) + '</div>';
+  }
+  function pintarTraduccion(tr) {
+    const d = S.lyrData; if (!d) return;
+    S.trList = tr;
+    if (d.synced && d.synced.length) {
+      d.synced.forEach((line, i) => {
+        const t = String(tr[i] || '').trim();
+        const el = line.el;
+        if (el && el.classList && el.classList.contains('lyric-line')) {                  // pausas ♪ no llevan traduccion
+          let s = el.querySelector('.lyric-tr');
+          if (!t) { if (s) s.remove(); }
+          else { if (!s) { s = document.createElement('span'); s.className = 'lyric-tr'; el.appendChild(s); } s.textContent = t; }
+        }
+        const c = line.cel;
+        if (c && !c.classList.contains('gap')) { const s2 = c.querySelector('.tr'); if (s2) s2.textContent = t; }
+      });
+    } else if (d.plain) {
+      const wrap = document.createElement('div'); wrap.className = 'lyric-plain'; wrap.style.whiteSpace = 'normal';
+      d.plain.split('\n').forEach((l, i) => {
+        const row = document.createElement('div'); row.className = 'pl-l'; row.textContent = l;
+        const t = String(tr[i] || '').trim();
+        if (t) { const s = document.createElement('span'); s.className = 'lyric-tr'; s.textContent = t; row.appendChild(s); }
+        wrap.appendChild(row);
+      });
+      const body = $('lyricsBody'); body.innerHTML = ''; body.appendChild(wrap);
+    }
+  }
+  async function pedirTraduccion(token) {
+    const item = S.lyrItem, btn = $('btnTrad'); if (!item || !S.lyrData) return;
+    btn.textContent = '🌐 Traduciendo...';
+    for (let n = 0; n < 90; n++) {                                 // hasta ~3 min; el servidor traduce en segundo plano
+      if (token !== S.lyricsToken || !S.trad) return;
+      let j = null;
+      try { const r = await fetch('/api/translate?' + trackParams(item) + '&videoId=' + encodeURIComponent(item.videoId || '')); j = await r.json(); } catch (e) { j = null; }
+      if (token !== S.lyricsToken || !S.trad) return;
+      if (!j) { btn.textContent = '🌐 Sin conexion'; return; }
+      if (j.status === 'ready') { pintarTraduccion(j.tr || []); textoBtnTrad(); return; }
+      if (j.status === 'skip' || j.status === 'none') { btn.textContent = '🌐 ' + (j.status === 'skip' ? 'Ya esta en español' : 'Sin letra'); btn.title = j.why || ''; return; }
+      if (j.status === 'error') { btn.textContent = '🌐 Error'; toast('Traduccion: ' + (j.error || 'error')); return; }
+      await new Promise(r => setTimeout(r, 2000));
+    }
+    textoBtnTrad();
+  }
+  function toggleTrad() {
+    S.trad = !S.trad; localStorage.setItem('traducir', S.trad ? '1' : '0'); textoBtnTrad();
+    if (S.trad) pedirTraduccion(S.lyricsToken); else quitarTraduccion();
   }
 
   // ---------------- Sync: un solo timer, deteccion de seek, offset por video ----------------
@@ -669,10 +970,11 @@
   function loadOffset(vid) {
     const v = parseFloat(localStorage.getItem(offsetKey(vid)) || '0'); S.offset = Number.isFinite(v) ? v : 0; renderOffset();
   }
-  function setOffset(delta) {
-    S.offset = delta === 0 ? 0 : Math.round((S.offset + delta) * 10) / 10;
-    localStorage.setItem(offsetKey(S.item && S.item.videoId), String(S.offset)); renderOffset(); S.activeIdx = -2; // fuerza re-anclaje
+  function setOffsetAbs(v) {
+    S.offset = Math.round(v * 10) / 10;
+    localStorage.setItem(offsetKey(S.item && S.item.videoId), String(S.offset)); renderOffset(); S.activeIdx = -2; S.cineIdx = -9;   // fuerza re-anclaje
   }
+  function setOffset(delta) { setOffsetAbs(delta === 0 ? 0 : S.offset + delta); }
   function renderOffset() { $('offVal').textContent = (S.offset >= 0 ? '+' : '') + S.offset.toFixed(1) + 's'; }
   function stopSync() { if (S.syncTimer) { clearInterval(S.syncTimer); S.syncTimer = null; } }
   function startSync() { stopSync(); S.prevT = 0; S.syncTimer = setInterval(syncTick, SYNC_MS); syncTick(); }
@@ -693,14 +995,70 @@
     if (S.activeEl) {
       S.activeEl.classList.add('active');
       const box = $('lyricsBody');
-      box.scrollTo({ top: S.activeEl.offsetTop - box.clientHeight / 2 + S.activeEl.clientHeight / 2, behavior: jumped ? 'auto' : 'smooth' });
+      box.scrollTo({ top: S.activeEl.offsetTop - box.clientHeight * 0.4 + S.activeEl.clientHeight / 2, behavior: jumped ? 'auto' : 'smooth' });
     }
   }
 
+  // ---------------- Modo Cine: letra karaoke (vertical u horizontal) bajo el video grande ----------------
+  function buildCine() {
+    const tr = $('cineTrack'), box = $('cineLyrics');
+    tr.innerHTML = ''; S.cineItems = []; S.cineIdx = -9; box.querySelectorAll('.cl-note').forEach(n => n.remove());
+    if (!(S.lines && S.lines.length)) {
+      const d = S.lyrData, n = document.createElement('div'); n.className = 'cl-note';
+      n.textContent = !d ? 'Buscando la letra...' : (d.plain ? 'Esta cancion solo tiene letra sin sincronizar: se ve en la vista normal.' : 'Sin letra disponible para esta cancion.');
+      box.appendChild(n); return;
+    }
+    const mk = (text, gap) => {
+      const el = document.createElement('div'); el.className = 'cl' + (gap ? ' gap' : ''); el._k = S.cineItems.length;
+      const tx = document.createElement('span'); tx.className = 'tx'; tx.textContent = text; el.appendChild(tx);
+      if (!gap) { const t2 = document.createElement('span'); t2.className = 'tr'; el.appendChild(t2); }
+      tr.appendChild(el); S.cineItems.push(el); return el;
+    };
+    let lastGap = false;
+    S.lines.forEach((line, i) => {
+      const text = (line.text || '').trim();
+      if (!text) {
+        if (lastGap) { line.cel = S.cineItems[S.cineItems.length - 1]; return; }
+        if (i === 0) { line.cel = null; return; }
+        lastGap = true; line.cel = mk('♪', true); line.cel.onclick = () => seekLinea(line); return;
+      }
+      lastGap = false; const el = mk(text, false); el.onclick = () => seekLinea(line); line.cel = el;
+    });
+    if (S.trList) pintarTraduccion(S.trList);
+  }
+  function cinePosicion(idx) {
+    const items = S.cineItems; if (!items.length) return;
+    const line = idx >= 0 ? S.lines[idx] : null, act = line && line.cel ? line.cel : null, k = act ? act._k : -1;
+    items.forEach(el => { const d = el._k - k; el.dataset.d = clamp(d, -3, 3); el.classList.toggle('active', el === act); if (el !== act) el.style.removeProperty('--p'); });
+    const ref = items[Math.max(k, 0)], box = $('cineLyrics'), tr = $('cineTrack');
+    if (S.cineLayout === 'h') tr.style.transform = 'translateX(' + (box.clientWidth / 2 - (ref.offsetLeft + ref.offsetWidth / 2)) + 'px)';
+    else tr.style.transform = 'translateY(' + (box.clientHeight * 0.36 - (ref.offsetTop + ref.offsetHeight / 2)) + 'px)';
+  }
+  function cineFrame() {
+    if (!document.body.classList.contains('theater')) { S.cineRaf = 0; return; }
+    S.cineRaf = requestAnimationFrame(cineFrame);
+    if (!S.player || typeof S.player.getCurrentTime !== 'function') return;
+    let raw = 0; try { raw = S.player.getCurrentTime(); } catch (e) { return; }
+    if (!Number.isFinite(raw)) return;
+    try { const du = S.player.getDuration(); if (du > 0) $('cineProgI').style.width = (raw / du * 100).toFixed(2) + '%'; } catch (e) {}
+    if (!S.cineItems.length || !S.lines.length) return;
+    const t = Math.max(0, raw + S.offset), idx = findIdx(t);
+    if (idx !== S.cineIdx) { S.cineIdx = idx; cinePosicion(idx); }
+    const line = idx >= 0 ? S.lines[idx] : null;
+    if (line && line.cel && !line.cel.classList.contains('gap')) {          // relleno tipo karaoke: avanza durante lo que dura cantar la linea
+      const next = S.lines[idx + 1], span = next ? next.time - line.time : 5, est = Math.max(1.4, (line.text || '').length * 0.075 + 0.5);
+      const dur = Math.max(0.8, Math.min(span * 0.95, est));
+      line.cel.style.setProperty('--p', (clamp((t - line.time) / dur, 0, 1) * 100).toFixed(1) + '%');
+    }
+  }
+  function pintarLayout() { $('cineLayout').textContent = S.cineLayout === 'h' ? '↔ Horizontal' : '↕ Vertical'; $('cineLyrics').className = S.cineLayout; }
+  function cambiarLayout() { S.cineLayout = S.cineLayout === 'h' ? 'v' : 'h'; localStorage.setItem('cine_layout', S.cineLayout); pintarLayout(); S.cineIdx = -9; }
+  function aplicarTamCine() { document.documentElement.style.setProperty('--cine-size', 'calc(3.9vh * ' + S.cineK + ')'); S.cineIdx = -9; }
+  function cambiarTamCine(delta) { S.cineK = clamp(Math.round((S.cineK + delta) * 100) / 100, .6, 1.8); localStorage.setItem('cine_k', String(S.cineK)); aplicarTamCine(); }
+
   // ---------------- Look & feel ----------------
   const PALETTES = [['#1db954','#0a1710','#86efac'],['#2563eb','#0b1224','#93c5fd'],['#7c3aed','#140b24','#c4b5fd'],['#db2777','#220916','#f9a8d4'],['#ea580c','#1e1008','#fdba74'],['#0891b2','#081920','#67e8f9']];
-  // Paleta del VIDEO: el servidor saca 3 colores de 4 fotogramas (inicio, 25 %, 50 %, 75 %);
-  // el fondo "aurora" pasa de uno a otro con el avance de la cancion.
+  // Paleta del VIDEO: el servidor saca 3 colores de 4 fotogramas; aqui solo tiñen el acento y el resplandor del video (el fondo es la caratula).
   const PAL = { frames: [], idx: -1, timer: null };
   function setColors(f) {
     const r = document.documentElement.style;
@@ -723,15 +1081,25 @@
     PAL.frames = d.frames; ajustarPaleta(true);
     PAL.timer = setInterval(ajustarPaleta, 2500);
   }
-  function cambiarTam(delta) { S.size = Math.max(16, Math.min(56, S.size + delta)); document.documentElement.style.setProperty('--lyric-size', S.size + 'px'); }
+  function cambiarTam(delta) { S.size = clamp(S.size + delta, 14, 40); document.documentElement.style.setProperty('--lyric-size', S.size + 'px'); }
   function toggleTheater() {
     const entering = !document.body.classList.contains('theater');
     document.body.classList.toggle('theater', entering);
-    if (entering) { S.size = Math.max(S.size, 34); cambiarTam(0); document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); showCineBar(); }
-    else { document.body.classList.remove('hide-controls'); $('cineCtrl').textContent = 'Controles'; document.fullscreenElement && document.exitFullscreen && document.exitFullscreen().catch(() => {}); }
+    if (entering) {
+      aplicarTamCine(); pintarLayout(); textoBtnTrad(); buildCine(); S.cineIdx = -9;
+      document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
+      showCineBar(); cancelAnimationFrame(S.cineRaf); S.cineRaf = requestAnimationFrame(cineFrame);
+    } else {
+      document.body.classList.remove('hide-controls', 'idle'); $('cineCtrl').textContent = 'Ocultar info';
+      document.fullscreenElement && document.exitFullscreen && document.exitFullscreen().catch(() => {});
+    }
   }
-  let cineTimer = null;
-  function showCineBar() { const b = $('cineBar'); b.classList.add('visible'); clearTimeout(cineTimer); cineTimer = setTimeout(() => b.classList.remove('visible'), 3000); }
+  let cineTimer = null, idleTimer = null;
+  function showCineBar() {
+    const b = $('cineBar'); b.classList.add('visible'); document.body.classList.remove('idle');
+    clearTimeout(cineTimer); cineTimer = setTimeout(() => b.classList.remove('visible'), 3000);
+    clearTimeout(idleTimer); idleTimer = setTimeout(() => document.body.classList.add('idle'), 3500);
+  }
 
   // ---------------- Cableado ----------------
   $('btnSearch').onclick = buscar; $('q').addEventListener('keydown', e => { if (e.key === 'Enter') buscar(); });
@@ -749,6 +1117,7 @@
     if (i >= 0) reproducirIndice(i, true); else buscarFuera();
   });
   $('btnFilterClear').onclick = () => { $('qFilter').value = ''; S.filter = ''; S.ext = []; $('btnFilterClear').style.display = 'none'; renderQueue(); };
+  $('btnBack').onclick = volverAPlaylist;
   $('results').addEventListener('click', e => {
     if (e.target.id === 'btnExt') return buscarFuera();
     const row = e.target.closest('.result-item'); if (!row) return;
@@ -757,6 +1126,7 @@
     if (!item) return;
     if (act === 'next') return encolar(item, true);
     if (act === 'queue') return encolar(item, false);
+    if (act === 'add') return agregarAPlaylist(item);
     if (act === 'now') return reproducirAhoraFuera(item);
     if (row.dataset.x !== undefined) return reproducirAhoraFuera(item);
     reproducirIndice(+row.dataset.i, true);
@@ -777,18 +1147,40 @@
   $('btnHist').textContent = '📈 Historial: ' + (S.historial ? 'SI' : 'NO'); $('btnHist').classList.toggle('btn-active', S.historial);
   $('btnHist').onclick = () => { localStorage.setItem('yt_historial', S.historial ? '0' : '1'); location.reload(); };   // el reproductor se recrea con el otro modo
   estadoSync();
-  $('btnPrev').onclick = anterior; $('btnNext').onclick = siguiente;
+  $('btnPrev').onclick = anterior; $('btnNext').onclick = siguiente; $('btnPlay').onclick = togglePlay;
   $('btnNormal').onclick = () => setShuffle(0); $('btnShuffle').onclick = () => setShuffle(1); $('btnSmart').onclick = () => setShuffle(2);
-  $('btnRadio').onclick = activarRadioIA; $('btnDJ1').onclick = activarDJ; $('btnDJ2').onclick = activarDJ;
-  $('btnCine1').onclick = toggleTheater; $('btnCine2').onclick = toggleTheater; $('cineExit').onclick = toggleTheater;
-  $('btnAdd').onclick = agregarAPlaylist;
-  $('btnFontMinus').onclick = $('cineMinus').onclick = () => cambiarTam(-3);
-  $('btnFontPlus').onclick = $('cinePlus').onclick = () => cambiarTam(3);
-  $('cineCtrl').onclick = () => { const h = document.body.classList.toggle('hide-controls'); $('cineCtrl').textContent = h ? 'Mostrar' : 'Ocultar'; showCineBar(); };
+  $('btnRadio').onclick = activarRadio; $('btnDJ2').onclick = activarDJ;
+  $('btnCine1').onclick = toggleTheater; $('cineExit').onclick = toggleTheater;
+  $('btnAdd').onclick = () => agregarAPlaylist();
+  $('btnFontMinus').onclick = () => cambiarTam(-2); $('btnFontPlus').onclick = () => cambiarTam(2);
+  $('btnTrad').onclick = $('cineTrad').onclick = toggleTrad;
+  $('cineMinus').onclick = () => cambiarTamCine(-.1); $('cinePlus').onclick = () => cambiarTamCine(.1);
+  $('cineLayout').onclick = cambiarLayout;
+  $('cinePrev').onclick = anterior; $('cineNext').onclick = siguiente; $('cinePlay').onclick = togglePlay;
+  $('cineCtrl').onclick = () => { const h = document.body.classList.toggle('hide-controls'); $('cineCtrl').textContent = h ? 'Mostrar info' : 'Ocultar info'; showCineBar(); };
+  $('btnSyncMenu').onclick = e => { e.stopPropagation(); $('syncPop').classList.toggle('open'); };
+  $('syncPop').onclick = e => e.stopPropagation();
+  document.addEventListener('click', () => $('syncPop').classList.remove('open'));
+  $('btnSyncHere').onclick = () => {
+    if (!S.lines.length) return toast('Esta cancion no tiene letra sincronizada.');
+    S.syncPick = true; $('syncPop').classList.remove('open');
+    S.lines.forEach(l => { if (l.el && l.el.classList.contains('lyric-line')) l.el.classList.add('pick'); });
+    toast('🎯 Haz clic en la linea de la letra que estas escuchando AHORA (en el panel o en Cine).');
+  };
   $('offMinus').onclick = () => setOffset(-0.5); $('offPlus').onclick = () => setOffset(0.5); $('offVal').ondblclick = () => setOffset(0);
   document.addEventListener('mousemove', () => { if (document.body.classList.contains('theater')) showCineBar(); });
-  document.addEventListener('keydown', e => { if ((e.key === 'c' || e.key === 'C') && document.body.classList.contains('theater') && document.activeElement.tagName !== 'INPUT') showCineBar(); });
-  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('theater')) document.body.classList.remove('theater'); });
+  document.addEventListener('keydown', e => {
+    if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if (!document.body.classList.contains('theater')) return;
+    const k = e.key.toLowerCase();
+    if (k === 'c') showCineBar();
+    else if (k === ' ') { e.preventDefault(); togglePlay(); showCineBar(); }
+    else if (k === 'arrowright') { siguiente(); showCineBar(); } else if (k === 'arrowleft') { anterior(); showCineBar(); }
+    else if (k === 'v') { cambiarLayout(); showCineBar(); } else if (k === 't') { toggleTrad(); showCineBar(); }
+  });
+  window.addEventListener('resize', () => { S.cineIdx = -9; });
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('theater')) { document.body.classList.remove('theater', 'hide-controls', 'idle'); } });
+  textoBtnTrad(); pintarLayout(); pintarDJ(); aplicarTamCine();
   cargarPlaylists();
   </script>
 </body>
