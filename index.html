@@ -62,6 +62,7 @@
   .pl-item { padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600; color: #c9c9d3; display: flex; justify-content: space-between; align-items: center; gap: 6px; transition: background .12s, color .12s; }
   .pl-item:hover { background: rgba(255,255,255,.06); color: #fff; }
   .pl-item.active { background: rgba(255,255,255,.1); color: #fff; }
+  .pl-item.fav { color: #fff; box-shadow: inset 3px 0 0 var(--accent); }
   .pl-count { font-size: 11px; color: var(--muted); font-weight: 500; }
 
   .player-wrap { width: 100%; aspect-ratio: 16/9; background: #000; }
@@ -99,7 +100,8 @@
   .r-actions button:hover { background: rgba(255,255,255,.18); }
   .result-item { content-visibility: auto; contain-intrinsic-size: auto 54px; display: flex; gap: 12px; padding: 7px 8px; border-radius: 12px; cursor: pointer; align-items: center; transition: background .12s; }
   .result-item:hover { background: rgba(255,255,255,.06); }
-  .result-item.playing { background: rgba(255,255,255,.1); }
+  .result-item.playing { background: rgba(255,255,255,.1); box-shadow: inset 3px 0 0 var(--accent); }
+  .result-item.playing .r-title::before { content: '▶ '; font-size: .8em; }
   .result-item.playing .r-title { color: var(--accent); }
   .result-item .ph { width: 48px; height: 36px; border-radius: 7px; background: #17171d; color: #5b5b66; display: grid; place-items: center; flex: none; font-size: 15px; }
   .result-item img { width: 48px; height: 36px; object-fit: cover; border-radius: 7px; background: #111; flex: none; }
@@ -154,7 +156,7 @@
   .cl-track { position: absolute; left: 0; right: 0; top: 0; will-change: transform; transition: transform .55s cubic-bezier(.22,.8,.24,1); }
   .cl { padding: .16em 8vw; text-align: center; font-size: var(--cine-size); font-weight: 800; line-height: 1.22; letter-spacing: -.01em;
     color: rgba(255,255,255,.32); opacity: .16; transform: scale(.74); transition: opacity .45s ease, transform .45s ease, color .3s; cursor: pointer; }
-  .cl .tx { display: block; }
+  .cl .tx { display: inline; -webkit-box-decoration-break: slice; box-decoration-break: slice; }   /* inline: si la linea se parte en dos, el relleno recorre una y luego la otra */
   .cl .tr { display: none; font-size: .46em; font-weight: 500; margin-top: .22em; opacity: .8; letter-spacing: 0; color: rgba(255,255,255,.7); }
   body.cine-trad .cl .tr { display: block; }
   .cl[data-d="-1"] { opacity: .42; transform: scale(.8); }
@@ -172,6 +174,21 @@
   #cineLyrics .cl-note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.5); font-size: 15px; text-align: center; padding: 0 10vw; }
   body.theater #cineBar { display: inline-flex; position: fixed; top: 14px; right: 18px; z-index: 10000; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 999px; background: rgba(12,12,16,.62); border: 1px solid var(--line); backdrop-filter: blur(14px); opacity: 0; pointer-events: none; transition: opacity .25s; }
   body.theater #cineBar.visible { opacity: 1; pointer-events: auto; }
+  /* Cine vertical (pantalla ancha): VIDEO a la IZQUIERDA con titulo debajo, LETRA grande a la DERECHA */
+  @media (min-width: 1001px) {
+    body.theater.cine-v #cineLyrics { left: auto; right: 3vw; width: 40vw; top: 0; bottom: 0;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 70%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 70%, transparent 100%); }
+    body.theater.cine-v .player-wrap { top: 50%; left: 3.5vw; right: auto; transform: translateY(-58%); width: min(50vw, calc(70vh * 16 / 9)); border-radius: 18px; }
+    body.theater.cine-v #cineMeta { left: 3.5vw; right: auto; bottom: auto; top: calc(50% + min(14.1vw, 21.4vh) + 1.2vh); max-width: 50vw; text-align: left; }
+    body.theater.cine-v #cineMeta .cm-t { font-size: clamp(17px, 1.7vw, 28px); font-weight: 800; letter-spacing: -.01em; }
+    body.theater.cine-v #cineMeta .cm-a { font-size: clamp(13px, 1.1vw, 18px); margin-top: 4px; color: rgba(255,255,255,.62); }
+    body.theater.cine-v .cl { text-align: left; padding: .2em 1vw .2em 0; transform-origin: left center; font-size: calc(var(--cine-size) * 1.06);
+      filter: blur(1.8px); transition: opacity .45s ease, transform .45s ease, color .3s, filter .45s ease; }
+    body.theater.cine-v .cl[data-d="-1"], body.theater.cine-v .cl[data-d="0"], body.theater.cine-v .cl[data-d="1"] { filter: none; }
+    body.theater.cine-v .cl[data-d="-1"] { opacity: .5; transform: scale(.86); }
+    body.theater.cine-v .cl[data-d="1"] { opacity: .62; transform: scale(.88); }
+    body.theater.cine-v .cl[data-d="0"] { transform: scale(1); }
+  }
   #cineBar button { background: transparent; color: rgba(255,255,255,.88); padding: 5px 10px; }
   #cineBar button:hover { background: rgba(255,255,255,.14); color: #fff; }
   #cineBar .sep { width: 1px; height: 16px; background: var(--line); margin: 0 3px; }
@@ -269,6 +286,7 @@
           <button class="btn-sec" id="btnTrad" title="Traduccion al español debajo de cada linea (traduce en tu PC, sin internet)">🌐 ES</button>
           <button class="btn-sec" id="btnFontMinus" title="Letra mas pequena">A-</button>
           <button class="btn-sec" id="btnFontPlus" title="Letra mas grande">A+</button>
+          <button class="btn-sec" id="btnAlt" title="La letra va desfasada: probar otra version sincronizada de esta cancion">🔁 Otra</button>
           <button class="btn-sec" id="btnSyncMenu" title="Ajustar la sincronia de la letra">⏱</button>
           <div id="syncPop">
             <div class="row"><span>Desfase</span><span class="offset-pill"><button class="btn-sec" id="offMinus" title="La letra aparece mas tarde">-0.5s</button><span id="offVal">0.0s</span><button class="btn-sec" id="offPlus" title="La letra aparece antes">+0.5s</button></span></div>
@@ -287,7 +305,10 @@
   <div id="cineBar">
     <button id="cinePrev" title="Anterior (←)">⏮</button><button id="cinePlay" title="Pausa (Espacio)">▶</button><button id="cineNext" title="Siguiente (→)">⏭</button><span class="sep"></span>
     <button id="cineLayout" title="Letra vertical / horizontal (V)">↕ Vertical</button><button id="cineTrad" title="Traduccion al español (T)">🌐 ES</button><span class="sep"></span>
-    <button id="cineMinus" title="Letra mas pequena">A-</button><button id="cinePlus" title="Letra mas grande">A+</button>
+    <button id="cineMinus" title="Letra mas pequena">A-</button><button id="cinePlus" title="Letra mas grande">A+</button><span class="sep"></span>
+    <button id="cineAlt" title="La letra va desfasada: probar otra version sincronizada">🔁 Otra letra</button>
+    <button id="cineOffM" title="La letra sale ANTES de tiempo: la atrasa 0.5 s">⏱ −</button><button id="cineOffP" title="La letra sale TARDE: la adelanta 0.5 s">⏱ +</button>
+    <button id="cineHere" title="Haz clic en la linea que suena ahora y se sincroniza">🎯</button><span class="sep"></span>
     <button id="cineCtrl">Ocultar info</button><button id="cineExit" title="Salir (Esc)">✕</button>
   </div>
   <div id="toast"></div>
@@ -399,7 +420,7 @@
 
   // Lo que necesita servidor se oculta en el celular
   const st = document.createElement('style');
-  st.textContent = '#btnAdd,#addPlSelect,#btnSmart,#btnRadio,#btnDJ1,#btnDJ2,#btnReload,#btnTrad,#cineTrad{display:none!important}';
+  st.textContent = '#btnAdd,#addPlSelect,#btnSmart,#btnRadio,#btnDJ1,#btnDJ2,#btnReload,#btnTrad,#cineTrad,#btnAlt,#cineAlt{display:none!important}';
   document.head.appendChild(st);
 })();
 
@@ -535,7 +556,14 @@
       else html += '<div style="padding:4px 8px 10px;"><button class="btn-sec" id="btnExt">🌐 Buscar "' + esc(S.filter) + '" en YouTube Music</button></div>';
     }
     box.innerHTML = html;
-    if (!f) { const p = box.querySelector('.playing'); if (p) p.scrollIntoView({ block: 'nearest' }); }
+    // La lista sigue sola a la cancion que suena, pero SOLO dentro de su propio cuadro: nunca mueve la pagina ni tu posicion (antes scrollIntoView arrastraba toda la pantalla)
+    if (!f) {
+      const p = box.querySelector('.playing');
+      if (p && box.scrollHeight > box.clientHeight) {
+        const dy = p.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight * 0.35;
+        box.scrollTop += dy;
+      }
+    }
   }
   function renderUserQueue() {
     const b = $('userQueue');
@@ -581,10 +609,15 @@
     const data = await api('/api/playlists', null, { error: 'No se pudo conectar con el servidor' });
     if (data.error) { box.innerHTML = '<div style="padding:10px;color:#ff8080;font-size:12px;">' + esc(data.error) + '</div>'; return; }
     box.innerHTML = ''; const sel = $('addPlSelect'); sel.innerHTML = '<option value="">Guardar en...</option>';
-    data.forEach(pl => {
+    // las tres favoritas siempre arriba y en este orden; el resto conserva el orden que trae Spotify
+    const FAV = ['bwm', 'salsa y etc', 'the breath'];
+    const favIdx = pl => FAV.indexOf(String(pl.name || '').trim().toLowerCase());
+    const orden = data.map((pl, i) => ({ pl, i, f: favIdx(pl) }));
+    orden.sort((a, b) => (a.f < 0 ? 99 : a.f) - (b.f < 0 ? 99 : b.f) || a.i - b.i);
+    orden.map(o => o.pl).forEach(pl => {
       const opt = document.createElement('option'); opt.value = pl.id; opt.textContent = pl.name; sel.appendChild(opt);
-      const div = document.createElement('div'); div.className = 'pl-item';
-      div.innerHTML = '<span>' + esc(pl.name) + '</span><span class="pl-count">' + esc(pl.tracks) + '</span>';
+      const div = document.createElement('div'); div.className = 'pl-item' + (favIdx(pl) >= 0 ? ' fav' : '');
+      div.innerHTML = '<span>' + (favIdx(pl) >= 0 ? '★ ' : '') + esc(pl.name) + '</span><span class="pl-count">' + esc(pl.tracks) + '</span>';
       div.onclick = () => { document.querySelectorAll('.pl-item').forEach(el => el.classList.remove('active')); div.classList.add('active'); cargarTracksPlaylist(pl.id, pl.name); };
       box.appendChild(div);
     });
@@ -863,8 +896,11 @@
     }
     S.player.seekTo(Math.max(0, line.time - S.offset), true);
   }
-  async function cargarLetra(item) {
+  const altKey = vid => 'lrc_alt_' + (vid || 'default');
+  async function cargarLetra(item, altN) {
     const token = ++S.lyricsToken;
+    const usarAlt = altN != null;                                // "otra version" pedida ahora; la elegida antes la recuerda el servidor (preferencias_letras.json)
+    const nAlt = altN != null ? altN : 0;
     if (S.lyricsCtrl) S.lyricsCtrl.abort();
     const ctrl = S.lyricsCtrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 25000);       // margen: el servidor puede estar ocupado (auditoria, busquedas)
@@ -874,16 +910,40 @@
     buildCine();
     let data = null;
     try {
-      const r = await fetch('/api/lyrics?' + trackParams(item) + '&videoId=' + encodeURIComponent(item.videoId || ''), { signal: ctrl.signal });
+      const base = usarAlt ? '/api/lyrics_alt?guardar=1&n=' + nAlt + '&' : '/api/lyrics?';
+      const r = await fetch(base + trackParams(item) + '&videoId=' + encodeURIComponent(item.videoId || ''), { signal: ctrl.signal });
       data = await r.json();
     } catch (e) { data = null; } finally { clearTimeout(timer); }
     if (token !== S.lyricsToken) return;                        // llego tarde: ya hay otra cancion
+    S.altInfo = null;
+    if (data && data.pref) {                                    // version y desfase recordados de una visita anterior
+      S.altInfo = { n: data.n || 0, total: data.total || 0 };
+    }
+    if (data && typeof data.pref_offset === 'number' && !(usarAlt && altN != null)) {
+      S.offset = Math.round(data.pref_offset * 10) / 10; localStorage.setItem(offsetKey(item.videoId), String(S.offset)); renderOffset();
+    } else if (data && !usarAlt && S.offset !== 0 && item.videoId) {   // desfase viejo solo en este navegador: se sube al servidor
+      guardarOffsetServidor(item.videoId, S.offset);
+    }
+    if (usarAlt && data) {
+      S.altInfo = { n: data.n || 0, total: data.total || 0 };
+      if (altN != null) {                                       // cambio manual: se recuerda y se borra el desfase anterior (era de otra version)
+        localStorage.setItem(altKey(item.videoId), String(S.altInfo.n)); setOffsetAbs(0);
+        toast(S.altInfo.total > 1 ? '🔁 Version ' + (S.altInfo.n + 1) + ' de ' + S.altInfo.total + ' de la letra. Si sigue desfasada, pulsa "Otra" otra vez.' : 'No hay otra version sincronizada de esta cancion: usa ⏱ para ajustarla.');
+      }
+    }
+    // Letra SIN tiempos: en vez de dejarla quieta se reparte a lo largo de la cancion (aproximado; se ajusta con 🔁 / ⏱ / 🎯)
+    if (data && !(data.synced && data.synced.length) && data.plain) {
+      let dur = 0; try { dur = S.player.getDuration(); } catch (_) {}
+      dur = dur > 30 ? dur : (item.durationSec > 30 ? item.durationSec : 210);
+      const est = estimarTiempos(data.plain, dur);
+      if (est.length > 3) { data = Object.assign({}, data, { synced: est, est: true }); }
+    }
     S.lyrData = data; S.lyrItem = item;
     if (S.trad && data && ((data.synced && data.synced.length) || data.plain)) setTimeout(() => pedirTraduccion(token), 0);
     if (data && data.synced && data.synced.length) {
       S.lines = data.synced; body.innerHTML = '';
-      status.textContent = 'Letra';
-      status.title = 'Sincronizada · ' + (data.source || 'LRCLIB');
+      status.textContent = data.est ? 'Letra (aprox.)' : 'Letra';
+      status.title = data.est ? 'Esta letra no trae tiempos: el avance es una estimacion. Ajustala con ⏱ / 🎯' : 'Sincronizada · ' + (data.source || 'LRCLIB');
       let lastGap = null;
       S.lines.forEach((line, idx) => {
         const text = (line.text || '').trim();
@@ -906,6 +966,16 @@
       status.textContent = 'Letra'; status.title = '';
       body.innerHTML = '<div class="placeholder">' + (data ? 'No encontramos la letra de esta cancion.' : 'Tiempo agotado al buscar la letra. Prueba con la siguiente cancion o recarga.') + '</div>'; buildCine();
     }
+  }
+
+  // Reparte las lineas de una letra sin tiempos entre ~7% y ~93% de la cancion, segun lo larga que es cada linea.
+  // Se conservan las lineas vacias (son pausas) para que los indices sigan alineados con la traduccion del servidor.
+  function estimarTiempos(plain, dur) {
+    const raw = String(plain || '').split('\n');
+    const w = raw.map(l => l.trim() ? Math.max(12, l.trim().length) : 6);
+    const total = w.reduce((a, b) => a + b, 0), t0 = dur * 0.07, span = dur * 0.86;
+    let acc = 0;
+    return raw.map((l, i) => { const o = { time: Math.round((t0 + span * acc / total) * 10) / 10, text: l.trim() }; acc += w[i]; return o; });
   }
 
   // ---------------- Traduccion al español (debajo de cada linea, mas pequena) ----------------
@@ -970,9 +1040,16 @@
   function loadOffset(vid) {
     const v = parseFloat(localStorage.getItem(offsetKey(vid)) || '0'); S.offset = Number.isFinite(v) ? v : 0; renderOffset();
   }
+  let offTimer = null;
+  function guardarOffsetServidor(vid, off) {                      // con retraso: varias pulsaciones seguidas = una sola escritura
+    if (!vid) return; clearTimeout(offTimer);
+    offTimer = setTimeout(() => { fetch('/api/lyrics_pref', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ videoId: vid, offset: off }) }).catch(() => {}); }, 600);
+  }
   function setOffsetAbs(v) {
     S.offset = Math.round(v * 10) / 10;
-    localStorage.setItem(offsetKey(S.item && S.item.videoId), String(S.offset)); renderOffset(); S.activeIdx = -2; S.cineIdx = -9;   // fuerza re-anclaje
+    const vid = S.item && S.item.videoId;
+    localStorage.setItem(offsetKey(vid), String(S.offset)); guardarOffsetServidor(vid, S.offset);
+    renderOffset(); S.activeIdx = -2; S.cineIdx = -9;   // fuerza re-anclaje
   }
   function setOffset(delta) { setOffsetAbs(delta === 0 ? 0 : S.offset + delta); }
   function renderOffset() { $('offVal').textContent = (S.offset >= 0 ? '+' : '') + S.offset.toFixed(1) + 's'; }
@@ -1047,11 +1124,11 @@
     const line = idx >= 0 ? S.lines[idx] : null;
     if (line && line.cel && !line.cel.classList.contains('gap')) {          // relleno tipo karaoke: avanza durante lo que dura cantar la linea
       const next = S.lines[idx + 1], span = next ? next.time - line.time : 5, est = Math.max(1.4, (line.text || '').length * 0.075 + 0.5);
-      const dur = Math.max(0.8, Math.min(span * 0.95, est));
+      const dur = span <= 8 ? Math.max(0.8, span * 0.92) : Math.max(0.8, Math.min(span * 0.95, est));   // lineas pegadas: cubren todo su tramo; con silencio largo: lo que tarda cantarla
       line.cel.style.setProperty('--p', (clamp((t - line.time) / dur, 0, 1) * 100).toFixed(1) + '%');
     }
   }
-  function pintarLayout() { $('cineLayout').textContent = S.cineLayout === 'h' ? '↔ Horizontal' : '↕ Vertical'; $('cineLyrics').className = S.cineLayout; }
+  function pintarLayout() { $('cineLayout').textContent = S.cineLayout === 'h' ? '↔ Horizontal' : '↕ Vertical'; $('cineLyrics').className = S.cineLayout; document.body.classList.toggle('cine-v', S.cineLayout !== 'h'); }
   function cambiarLayout() { S.cineLayout = S.cineLayout === 'h' ? 'v' : 'h'; localStorage.setItem('cine_layout', S.cineLayout); pintarLayout(); S.cineIdx = -9; }
   function aplicarTamCine() { document.documentElement.style.setProperty('--cine-size', 'calc(3.9vh * ' + S.cineK + ')'); S.cineIdx = -9; }
   function cambiarTamCine(delta) { S.cineK = clamp(Math.round((S.cineK + delta) * 100) / 100, .6, 1.8); localStorage.setItem('cine_k', String(S.cineK)); aplicarTamCine(); }
@@ -1158,6 +1235,15 @@
   $('cineLayout').onclick = cambiarLayout;
   $('cinePrev').onclick = anterior; $('cineNext').onclick = siguiente; $('cinePlay').onclick = togglePlay;
   $('cineCtrl').onclick = () => { const h = document.body.classList.toggle('hide-controls'); $('cineCtrl').textContent = h ? 'Mostrar info' : 'Ocultar info'; showCineBar(); };
+  $('btnAlt').onclick = () => {
+    if (!S.lyrItem || !S.item) return toast('Pon una cancion primero.');
+    const actual = S.altInfo ? S.altInfo.n : (parseInt(localStorage.getItem(altKey(S.item.videoId)) || '0', 10) || 0);
+    cargarLetra(S.item, actual + 1);
+  };
+  $('cineAlt').onclick = () => { showCineBar(); $('btnAlt').click(); };
+  const cineNudge = d => { showCineBar(); if (!S.lines.length) return toast('Esta cancion no tiene letra sincronizada.'); setOffset(d); toast('⏱ Letra ' + (S.offset >= 0 ? '+' : '') + S.offset.toFixed(1) + 's (se guarda para este video)'); };
+  $('cineOffM').onclick = () => cineNudge(-0.5); $('cineOffP').onclick = () => cineNudge(0.5);
+  $('cineHere').onclick = () => { showCineBar(); $('btnSyncHere').click(); };
   $('btnSyncMenu').onclick = e => { e.stopPropagation(); $('syncPop').classList.toggle('open'); };
   $('syncPop').onclick = e => e.stopPropagation();
   document.addEventListener('click', () => $('syncPop').classList.remove('open'));
